@@ -16,6 +16,7 @@ node tools/bindings.mjs --check
 git diff --exit-code -- docs
 npm test
 npm run check:balance
+npm run check:continuity -- --extended
 npm run check:browser -- --watch
 npm run check:performance
 npm run check:playback
@@ -32,6 +33,7 @@ Use `npm run check:browser -- --live` to smoke-test the project URL in new, isol
 - [Rules](tests/engine.test.mjs) cover precise entrances, holds, incomplete performances, three cheers after a false start, rose rescue, plan editing, try-ons, fees and cuts, archive fidelity, act gates and encore requests.
 - [Inventions](tests/inventory.test.mjs) test the deployed workshop against its guide. Each of the 80 named items has a behavioral check. The suite buys all 80 plus all 160 supply ranks in regular play and checks an exact refund. It also checks 55 lighting and costume combinations. [Postcards](tests/postcards.test.mjs) test every letter through Live and Plan.
 - [Saves](tests/storage.test.mjs) and [browser transfers](tests/persistence.mjs) cover invalid, oversized and damaged files, a valid export and import, backup recovery, restart, stale tabs, hidden time, offline caps, ending choices, replay and sandbox isolation.
+- [Continuity](tests/continuity.mjs) plays shuffled sequences of moves starting from real saves in every act and Encore. It validates every resulting score and reloads a sample into a second instance for an exact comparison. The default run issues 84,000 commands. The extended run uses a second seed, 840,000 commands and 67,200 round trips.
 - [Input-only campaigns](tests/journey.mjs) start with no save. They play through a live take, planned shows, purchases, all six acts, the ending, the encore and the credits. Chromium uses mouse only, keyboard only, a simulated standard gamepad, plus touch at 390 × 844, 1024 × 768 and 667 × 375. [Interaction tests](tests/interactions.mjs) add axis navigation, disconnect and reconnect, rescue, undo, audition, a held pointer during touring income, bundles, bulk supplies, returns, styling, reel edits and the tour letters.
 - [Layout](tests/layout.mjs) checks five views at two progression points and 29 viewport sizes, twice, including larger text, high contrast and battery saver. [The playbill suite](tests/playbill.mjs) checks the same sizes in three states. Both matrices run in Chromium, WebKit and Firefox. Firefox uses touch input at the requested viewport size because its Playwright driver lacks mobile viewport emulation. Axe covers the opening, menus, postcard challenge, playbill and media dialogs, including visible labels in accessible names.
 - Audio checks observe actual Web Audio sources and gains after a gesture, sample a non-silent signal, exercise speech ducking, captions, independent volumes, mute, pause and resume, and decode every MP3. Media checks verify H.264, pixel format, frame counts, AAC, fast start, press silence, local range responses, caption order, still dimensions and the voice sample.

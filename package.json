@@ -10,6 +10,7 @@
     "serve": "node tools/serve.mjs",
     "check:browser": "node tests/browser.mjs",
     "check:balance": "node tests/balance.mjs",
+    "check:continuity": "node tests/continuity.mjs",
     "check:media": "node tools/media-check.mjs",
     "check:performance": "node tests/performance.mjs",
     "check:playback": "node tests/playback.mjs"

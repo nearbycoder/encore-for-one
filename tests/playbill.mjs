@@ -44,7 +44,7 @@ function measure(){
 }
 
 export async function layoutBill(browser,url){
-  const p=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:1280,height:800},reducedMotion:'reduce'});
+  const p=await browser.newPage({hasTouch:true,isMobile:browser.browserType().name()!=='firefox',viewport:{width:1280,height:800},reducedMotion:'reduce'});
   const issues=[];
   p.setDefaultTimeout(7000);
   await p.goto(url);

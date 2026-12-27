@@ -215,6 +215,11 @@ body{min-height:100svh;background:radial-gradient(ellipse at 50% 22%,#60263866,t
   .desks .ico{width:19px}
   .foot{font-size:.81rem;height:auto;min-height:43px}
   .foot button{gap:5px}
+  /* Wrap receipts as one sentence. A flex item per word or figure can
+     push Help off the edge once the touring rate appears. */
+  #history{display:block;min-width:0;position:relative;padding-left:22px;text-wrap:balance}
+  #history .ico{position:absolute;left:0;top:calc(50% - 8.5px)}
+  .foot .how{flex:none}
   .foot .optional{display:none}
   #stageCaption{font-size:.87rem;bottom:5%;max-width:94%;padding:5px 10px}
   #rose{font-size:.86rem;right:6%;top:18%}

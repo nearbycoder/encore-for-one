@@ -33,13 +33,14 @@ try{
           await lobbyPad(b,url);
         }
       }
+      if(enabled('layout')&&!live){
+        await layout(b,url);await layout(b,url,{large:true});await layoutBill(b,url);
+      }
       if(engine===chromium){
         if(enabled('controls'))await interactions(b,url);
         if(enabled('mail')&&!live)await tourMail(b,url);
         if(enabled('saves')&&!live)await persistence(b,url);
-        if(enabled('layout')&&!live){
-          await layout(b,url);await layout(b,url,{large:true});await accessibility(b,url);await layoutBill(b,url);
-        }
+        if(enabled('layout')&&!live)await accessibility(b,url);
         for(const route of routes)if(enabled(route)&&(!live||subset.includes(route)))await journey(b,url,route);
       }else if(enabled('controls'))await mend(b,url,touch?'touch':'keyboard');
     }finally{await b.close();}

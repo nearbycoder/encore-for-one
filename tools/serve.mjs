@@ -47,7 +47,7 @@ export function serve(port=0,host='127.0.0.1'){
     server.listen(port,host,()=>resolve({server,url:'http://'+host+':'+server.address().port+'/encore-for-one/'}));
   });
 }
-if(path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {url}=await serve(Number(process.env.PORT||47931));
   console.log('Serving '+url);
 }

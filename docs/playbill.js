@@ -183,10 +183,19 @@ for(const [i,btn] of lamps.entries())btn.addEventListener('click',()=>{
 });
 
 const film=quality=>quality===720?'media/encore-720.mp4':'media/encore.mp4';
-let resolution=720;
+let resolution=720,swapTime=null;
+// WebKit can discard an early seek when a paused replacement file arrives.
+// Keep the intended position even if the viewer switches again during loading.
+video.addEventListener('loadedmetadata',()=>{
+  if(swapTime===null)return;
+  const position=swapTime;
+  swapTime=null;
+  video.currentTime=position;
+});
 function screen(quality){
-  const position=video.currentTime,perform=!video.paused;
+  const position=swapTime??video.currentTime,perform=!video.paused;
   const captions=video.textTracks[0]?.mode;
+  swapTime=position>0?position:null;
   resolution=quality;
   $('film-file').href=film(quality);
   all('[data-res]').forEach(btn=>pressed(btn,quality===Number(btn.dataset.res)));
@@ -196,7 +205,6 @@ function screen(quality){
   video.src=film(quality);
   video.load();
   if(captions&&video.textTracks[0])video.textTracks[0].mode=captions;
-  if(position>0)video.currentTime=position;
   if(perform)video.play().catch(()=>{});
 }
 for(const btn of all('[data-watch]'))btn.addEventListener('click',e=>{

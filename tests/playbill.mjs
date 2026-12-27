@@ -100,6 +100,12 @@ async function trailer(p,tap,long){
     const t=(await state()).time;
     await tap('[data-res="1080"]');
     await start(1920);
+    // A media engine may briefly expose the requested time before resetting
+    // to frame zero. Wait for the new frame and its matching caption.
+    await p.waitForFunction(()=>{
+      const v=document.querySelector('#trailer');
+      return !v.seeking&&v.textTracks[0].activeCues?.[0]?.text.includes('understudy');
+    });
     const b=await state();
     assert.ok(b.time>=t-.35&&b.time<t+6,JSON.stringify({t,b}));
     assert.ok(b.paused,'switching a paused video keeps it paused');

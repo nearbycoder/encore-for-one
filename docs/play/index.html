@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0e1b">
+  <meta name="description" content="Teach a company of wind-up actors your best take in this paper theatre incremental game. A solo show with live and untimed play.">
+  <title>Play Encore for One</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="preload" href="./game.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="modulepreload" href="./play.js">
+  <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../art/midnight.webp" as="image">
+  <link rel="preload" href="../art/cast.webp" as="image">
+  <link rel="preload" href="../art/properties.webp" as="image">
+  <link rel="preload" href="../art/wings.webp" as="image">
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="./play.css">
+  <link rel="stylesheet" href="./sheets.css">
+</head>
+<body>
+  <div class="loading" id="loading" role="status"><i class="portrait pip" aria-hidden="true"></i><h1>Encore <em>for One</em></h1><p id="loadline">Tuning the clockwork…</p><noscript>Enable JavaScript to play.</noscript></div>
+  <div class="theatre" id="app" hidden>
+    <header class="top">
+      <h1 class="visually-hidden">Encore for One</h1>
+      <a class="brand" href="../" aria-label="Encore for One • Return to playbill"><span class="brandmark" aria-hidden="true"></span><span>Encore <em>for One</em></span></a>
+      <button class="act-title" data-action="book" id="title" aria-description="Open the prompt book"></button>
+      <div class="house">
+        <button id="wallet" data-action="ledger" class="wallet" aria-description="View applause and touring income"><span class="coin" data-icon="clap"></span><span><b id="money">0</b><small id="moneyLabel">Applause</small></span></button>
+        <button id="sound" class="round" data-action="sound" aria-label="Mute audio"></button>
+        <button id="menu" class="round" data-action="menu" aria-label="Menu and settings" data-icon="menu"></button>
+      </div>
+    </header>
+    <main>
+      <section id="frame" class="frame" aria-label="Paper theatre">
+        <canvas id="stage" aria-label="A live paper stage. Your actions are recorded on the cue strip below." role="img"></canvas>
+        <div class="marquee" aria-hidden="true"></div>
+        <div class="film-led" id="recording"></div>
+        <div id="stageCaption" class="caption" aria-live="polite" hidden></div>
+        <div id="gross" class="gross" hidden></div>
+        <button id="rose" data-action="rose" aria-description="Catch the rose to rescue a cue or earn a bonus" hidden></button>
+        <button id="resume" class="button gold" data-action="resume" hidden>Resume</button>
+        <div id="gamepad" class="gamepad" hidden></div>
+        <div class="banner" id="banner" hidden></div>
+      </section>
+      <section class="console" aria-label="Cue desk">
+        <div class="ticket paper">
+          <div class="transport">
+            <div class="modes" aria-label="Recording mode">
+              <button data-action="live" id="live"><span data-icon="record"></span>Live</button>
+              <button data-action="plan" id="plan"><span data-icon="pen"></span>Plan</button>
+            </div>
+            <div id="prompt" class="prompt"></div>
+            <div class="controls" id="transport">
+              <button data-action="undo" id="undo" aria-label="Undo" title="Undo" data-icon="undo" hidden></button>
+              <button data-action="tools" id="tools" aria-label="Editing tools" title="Edit strip" data-icon="more" hidden></button>
+              <button data-action="rewind" id="rewind" aria-label="Rewind two beats" title="Rewind two beats" data-icon="reset" hidden></button>
+              <button data-action="speed" id="speed" aria-label="Playback speed">1×</button>
+              <button data-action="pause" id="pause" aria-label="Pause" data-icon="pause"></button>
+              <button data-action="audition" id="audition" aria-label="Audition" title="Audition" data-icon="eye" hidden></button>
+              <button data-action="skip" id="skip" aria-label="Skip to curtain"></button>
+              <button data-action="run" class="run" id="run" hidden>Stage it</button>
+            </div>
+          </div>
+          <div id="strip" class="strip" aria-label="Nine-beat cue strip">
+            <div id="beats" class="beats"></div>
+            <i id="needle" class="needle" aria-hidden="true" hidden></i>
+          </div>
+          <div id="pads" class="pads" aria-label="Perform a cue"></div>
+        </div>
+        <aside class="right" aria-label="Production">
+          <button class="goal" id="goal" data-action="book"></button>
+          <div class="desks">
+            <button class="button gold" id="workshop" data-action="shop"><span data-icon="tools"></span>Workshop<span class="counter" id="offers" hidden></span></button>
+            <button class="button lobby" id="company" data-action="company"><span data-icon="duet"></span>Company</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <footer class="foot">
+      <button id="history" data-action="ledger"></button>
+      <button data-action="help" class="how"><span data-icon="help"></span>How to play</button>
+    </footer>
+  </div>
+  <dialog id="panel" aria-labelledby="panelTitle" class="paper">
+    <div id="dialogContent"></div>
+    <div id="padLegend" hidden></div>
+    <div id="dialogCaption" class="caption" aria-live="polite" hidden></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="announce" role="status" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="./play.js"></script>
+</body>
+</html>

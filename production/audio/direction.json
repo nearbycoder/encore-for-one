@@ -1,0 +1,479 @@
+{
+  "pip": {
+    "seconds": 25,
+    "caption": {
+      "description": "A new wind-up understudy bursting with enthusiasm. The first declaration is a nervous triumph. Thrilled at the applause. A comic, surprised interjection, then a softer moment of genuine wonder. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.35,
+        "end": 3.8,
+        "text": "[excited] Wind me up! I know every move you made."
+      },
+      {
+        "start": 5,
+        "end": 8.8,
+        "text": "[proudly] I’ll take the moon. You do the thunder."
+      },
+      {
+        "start": 10.1,
+        "end": 12.5,
+        "text": "[startled] Oh! There goes the floor!"
+      },
+      {
+        "start": 13.8,
+        "end": 17.5,
+        "text": "[delighted] Did you see that? We bowed together!"
+      },
+      {
+        "start": 18.9,
+        "end": 21.6,
+        "text": "[conspiratorial] One more time, from the top."
+      },
+      {
+        "start": 22.5,
+        "end": 24.6,
+        "text": "[quietly] Save me a seat."
+      }
+    ]
+  },
+  "odo": {
+    "seconds": 23,
+    "caption": {
+      "description": "The keeper of thunder recounting his backstage memories, amused at his own jokes and wonderfully proud of his work. End with warmth and thanks. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 3.45,
+        "text": "[joyful] Now that is what I call thunder!"
+      },
+      {
+        "start": 4.6,
+        "end": 8.5,
+        "text": "[amused] I made the rain out of buttons and string."
+      },
+      {
+        "start": 9.7,
+        "end": 13.6,
+        "text": "[confiding] The night we vanished, the rain was real."
+      },
+      {
+        "start": 15,
+        "end": 18.2,
+        "text": "[low] Someone had to hold up the sky."
+      },
+      {
+        "start": 19.55,
+        "end": 22.4,
+        "text": "[grateful] You kept it standing. Thank you."
+      }
+    ]
+  },
+  "lark": {
+    "seconds": 24,
+    "caption": {
+      "description": "A dancer turned scene painter sharing the trick behind her stage magic. Nimble, playful and full of life with a sudden flash of longing. Speak with the lightest touch. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 4.2,
+        "text": "[delighted] Give me a paintbrush and I’ll make the houses dance."
+      },
+      {
+        "start": 5.5,
+        "end": 8.5,
+        "text": "[encouraging] Lovely! Now, spin the whole street!"
+      },
+      {
+        "start": 10,
+        "end": 13.7,
+        "text": "[in wonder] Look, that’s my hand in the wallpaper."
+      },
+      {
+        "start": 15.1,
+        "end": 19.2,
+        "text": "[wistful] Every bow turned us back into paper."
+      },
+      {
+        "start": 20.5,
+        "end": 23.7,
+        "text": "[warmly] You can change the ending. I know it."
+      }
+    ]
+  },
+  "tock": {
+    "seconds": 25,
+    "caption": {
+      "description": "A dramatic pantomime villain longing for applause in a paper theatre. Wicked relish gives way to a comic surprise, then a tender admission. Crisp and intelligible throughout. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 4.3,
+        "text": "[grandly] Behold, the most dreadful villain in all of paper!"
+      },
+      {
+        "start": 5.6,
+        "end": 8.9,
+        "text": "[incredulous] Who put a trapdoor there?"
+      },
+      {
+        "start": 10,
+        "end": 13.4,
+        "text": "[pleased] What a magnificent disaster!"
+      },
+      {
+        "start": 14.6,
+        "end": 19.1,
+        "text": "[confiding] I wound the clock back, to give them time."
+      },
+      {
+        "start": 20.5,
+        "end": 24.45,
+        "text": "[sheepish] I may have wound it a little too far."
+      }
+    ]
+  },
+  "vesper": {
+    "seconds": 34,
+    "caption": {
+      "description": "Behind a velvet curtain on closing night, astonished that someone has come at all. Intimate, delighted as you share a secret with the last stagehand. Tender gratitude, smile in the middle, a wistful turn on the last line. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 3.95,
+        "text": "[quietly, amused] Oh, good. Someone still knows how to pull a string."
+      },
+      {
+        "start": 5.1,
+        "end": 8.8,
+        "text": "[encouraging] Bring up the moon. Mind her nose."
+      },
+      {
+        "start": 10,
+        "end": 13.2,
+        "text": "[delighted] Listen to that! They want another."
+      },
+      {
+        "start": 14.5,
+        "end": 18.5,
+        "text": "[hushed] There’s a little brass key under the last seat."
+      },
+      {
+        "start": 19.9,
+        "end": 24.6,
+        "text": "[confiding] We folded ourselves into the scenery to hold the roof up."
+      },
+      {
+        "start": 26,
+        "end": 28.7,
+        "text": "[smiling] Now, let there be light."
+      },
+      {
+        "start": 30.1,
+        "end": 33.4,
+        "text": "[warmly] This time, the bow is yours."
+      }
+    ]
+  },
+  "waltz": {
+    "seconds": 76,
+    "caption": {
+      "description": "An original instrumental cabaret waltz for a miniature paper puppet theatre on closing night. At about 142 bpm in a lilting 3/4, open immediately on delicate plucked upright bass and warm creaky upright piano oom-pah-pah and an irresistible, gently tipsy clarinet melody in minor. Playful mischievous yearning and some light-hearted rests, articulate short notes. A muted little accordion and brushed snare join the second strain, lift into a tender bright major key and return to the original trio and the same opening minor chord to loop. The musicians really play off each other. Intimate acoustic chamber ensemble, dry, charming, clean and balanced studio recording, no voices or applause.",
+      "genres": [
+        "cabaret",
+        "waltz",
+        "chamber jazz"
+      ],
+      "instruments": [
+        "clarinet",
+        "piano",
+        "upright bass",
+        "accordion",
+        "brushes"
+      ]
+    },
+    "seed": 28774
+  },
+  "housetops": {
+    "seconds": 86,
+    "caption": {
+      "description": "Original instrumental orchestral cabaret waltz soundtrack. A tiny Parisian theatre made of dancing paper opens its roof to the stars. Jaunty irresistible 3/4 at about 157 bpm, graceful and light in the hands. A quick piano flourish opens, sweet skipping violin plays the theme, nimble pizzicato strings and a cheeky clarinet play counterpoint, warm plucked bass keeps the dance moving, touches of tinkling celesta. Begin in an adventurous minor key then soar into a joyous, triumphant, bittersweet major key with a magnificent reprise in the middle, and an intimate final thoughtful verse on accordion and strings, little piano flourish and a soft sustained chord to round it off. Lively, human, acoustic chamber music, immersive, high fidelity stereo, headroom, absolutely no vocals or applause.",
+      "genres": [
+        "cabaret",
+        "waltz",
+        "chamber"
+      ],
+      "instruments": [
+        "clarinet",
+        "violin",
+        "piano",
+        "upright bass",
+        "accordion"
+      ]
+    },
+    "seed": 13231
+  },
+  "umbrella": {
+    "seconds": 78,
+    "caption": {
+      "description": "An original whimsical cabaret waltz in 3/4 for a midnight storm acted out in a miniature shadow theatre. 156 bpm, plucky, muted and atmospheric. Start with extremely nimble pizzicato cello, a dancing accordion replies to a dry mischievous bassoon, snare with brushes and soft pattering wooden percussion. Intense little flurry of movement, almost drops to a silent music box with plucked strings before a comical caper through the opening theme again. Richly melodic, offbeat chord changes, musical breathing space, dry intimate acoustic soundtrack, balance the levels, resolve gently and leave space to loop. No vocals or sound effects, instrumental only.",
+      "genres": [
+        "cabaret",
+        "gypsy jazz",
+        "waltz"
+      ],
+      "instruments": [
+        "cello",
+        "bassoon",
+        "accordion",
+        "snare",
+        "celesta"
+      ]
+    },
+    "seed": 29111
+  },
+  "house": {
+    "seconds": 19,
+    "caption": {
+      "description": "Authentic reactions in an intimate sold-out cabaret theatre, from the middle of the audience. Three sounds, resonant but clear and bright. A high quality close stereo recording, sharp transients, no speech or music. Very distinct isolated sound effects with complete silent gaps between each for editing."
+    },
+    "sections": [
+      {
+        "start": 0.3,
+        "end": 4,
+        "description": "A small group of appreciative people claps briefly. Fast crisp applause with a natural tail."
+      },
+      {
+        "start": 5.2,
+        "end": 8.9,
+        "description": "A ripple of warm audience laughter at a very good joke, then dies away."
+      },
+      {
+        "start": 10,
+        "end": 18,
+        "description": "Heartfelt standing ovation with delighted cheers, whistling and waves of applause gradually fading down to silence."
+      }
+    ]
+  },
+  "curtain": {
+    "seconds": 13,
+    "caption": {
+      "description": "The distinctive heavy, close-up swooshing sound of folds of velvet in an antique theatre curtain being pulled across the stage, then two other stage effects. A high quality close stereo recording, sharp transients, no speech or music. Very distinct isolated sound effects with complete silent gaps between each for editing."
+    },
+    "sections": [
+      {
+        "start": 0.35,
+        "end": 2.65,
+        "description": "A great velvet curtain goes shhhhhumpp as it sweeps shut. Rich low fabric swish, brass rings sliding along a rod."
+      },
+      {
+        "start": 4.3,
+        "end": 7.6,
+        "description": "A miniature theatrical sheet-metal thunder crash with rolling rattly rumble."
+      },
+      {
+        "start": 9.5,
+        "end": 12.4,
+        "description": "A single sparkling triangle ping rings out and fades."
+      }
+    ]
+  },
+  "tricks": {
+    "seconds": 16,
+    "caption": {
+      "description": "Comedic practical vintage theatre foley. Distinct cheerful sounds, very short, clean, surprising. No background. A high quality close stereo recording, sharp transients, no speech or music. Very distinct isolated sound effects with complete silent gaps between each for editing."
+    },
+    "sections": [
+      {
+        "start": 0.5,
+        "end": 2,
+        "description": "Upward slide whistle swoops up high into the air and cuts off."
+      },
+      {
+        "start": 3.4,
+        "end": 4.8,
+        "description": "Bouncy spring boing."
+      },
+      {
+        "start": 6.1,
+        "end": 7.8,
+        "description": "Tiny tap shoes do a rapid dance flourish on wood."
+      },
+      {
+        "start": 9,
+        "end": 11.3,
+        "description": "Many shiny silver coins cascading into a tin."
+      },
+      {
+        "start": 12.6,
+        "end": 15,
+        "description": "Three bright clear bells ascending, warm sparkling overtones."
+      }
+    ]
+  },
+  "foley": {
+    "seconds": 21,
+    "caption": {
+      "description": "Close-up foley of the wooden mechanisms backstage at a tiny puppet theatre. A high quality close stereo recording, sharp transients, no speech or music. Very distinct isolated sound effects with complete silent gaps between each for editing."
+    },
+    "sections": [
+      {
+        "start": 0.45,
+        "end": 1,
+        "description": "A bright hollow wood block clack."
+      },
+      {
+        "start": 2.2,
+        "end": 2.8,
+        "description": "A deeper wooden clonk."
+      },
+      {
+        "start": 4,
+        "end": 5.5,
+        "description": "A spring loaded wooden trapdoor flips open, a quick hinge squeak and solid thunk."
+      },
+      {
+        "start": 6.8,
+        "end": 8.6,
+        "description": "A coarse rope zips over a pulley."
+      },
+      {
+        "start": 10,
+        "end": 11.8,
+        "description": "A tiny brass clockwork toy being wound up in several clicks."
+      },
+      {
+        "start": 13,
+        "end": 14.6,
+        "description": "Heavy velvet curtain slides smoothly shut with a rushing flutter."
+      },
+      {
+        "start": 16,
+        "end": 16.8,
+        "description": "Metal spotlight switch flips on with a satisfying electric snap."
+      },
+      {
+        "start": 18,
+        "end": 20.5,
+        "description": "Cascade of bright delicate little metal bell chimes with clear decay."
+      }
+    ]
+  },
+  "narration": {
+    "seconds": 51,
+    "caption": {
+      "description": "Perform the trailer for a handmade paper theatre game. You are the moon telling a delicious secret to the last stagehand. Intimate and conspiratorial, sly humor on the trapdoor, growing with excitement and then a soft, heartfelt plea. Articulate the final title, Encore for One, with quiet warmth. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.6,
+        "end": 4.2,
+        "text": "[a secret] Closing night. And you’re the only one left."
+      },
+      {
+        "start": 5.2,
+        "end": 7.5,
+        "text": "[encouraging] Pull the moon into place."
+      },
+      {
+        "start": 8.4,
+        "end": 11.8,
+        "text": "Open the trapdoor. Take a bow."
+      },
+      {
+        "start": 12.8,
+        "end": 14.7,
+        "text": "[intrigued] Now, wind the key."
+      },
+      {
+        "start": 15.6,
+        "end": 19.2,
+        "text": "[delighted] Your little understudy remembers every move."
+      },
+      {
+        "start": 20.3,
+        "end": 24.1,
+        "text": "That leaves your hands free to play the storm."
+      },
+      {
+        "start": 25.2,
+        "end": 26.9,
+        "text": "[mischievous] Or the villain."
+      },
+      {
+        "start": 28.1,
+        "end": 30.7,
+        "text": "[amused] Oh, do mind the trapdoor."
+      },
+      {
+        "start": 32,
+        "end": 36.1,
+        "text": "[building] Change a single beat, and the whole street dances."
+      },
+      {
+        "start": 37.6,
+        "end": 42.2,
+        "text": "[tender] Somewhere in the scenery, your company is waiting."
+      },
+      {
+        "start": 43.6,
+        "end": 46,
+        "text": "[quietly] Give them one more night."
+      },
+      {
+        "start": 47.4,
+        "end": 50.1,
+        "text": "[warmly] Encore for One."
+      }
+    ]
+  },
+  "opening": {
+    "seconds": 30,
+    "caption": {
+      "description": "Perform the opening of a miniature paper theatre trailer with quiet warmth. Begin on the words Closing night with hushed anticipation, sharing in private with a cherished friend. Gentle and encouraging, with subtle amusement and a smile on the final bow. Speak to one friend, crisply articulated but natural, dry close studio mic at a steady distance. Separate each short passage with a clear silent pause. Only speech.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.6,
+        "end": 4.2,
+        "text": "Closing night. And you’re the only one left."
+      },
+      {
+        "start": 5.2,
+        "end": 7.5,
+        "text": "Pull the moon into place."
+      },
+      {
+        "start": 8.4,
+        "end": 11.8,
+        "text": "Open the trapdoor. Take a bow."
+      },
+      {
+        "start": 15.6,
+        "end": 19.2,
+        "text": "Closing night. And you’re the only one left."
+      },
+      {
+        "start": 20.2,
+        "end": 22.5,
+        "text": "Pull the moon into place."
+      },
+      {
+        "start": 23.4,
+        "end": 26.8,
+        "text": "Open the trapdoor. Take a bow."
+      }
+    ]
+  }
+}

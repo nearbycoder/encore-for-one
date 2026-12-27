@@ -1,0 +1,11 @@
+.local/
+.cache/
+.blood/
+node_modules/
+*.dat
+*.log
+*.tmp
+.env*
+.DS_Store
+playwright-report/
+test-results/

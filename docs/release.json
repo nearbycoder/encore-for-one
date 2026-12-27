@@ -1,0 +1,30 @@
+{
+  "title": "Encore for One",
+  "slug": "encore-for-one",
+  "play": "play/",
+  "repo": "https://github.com/nearbycoder/encore-for-one",
+  "cover": "art/curtain-call.webp",
+  "screenshots": [
+    "media/moon.jpg",
+    "media/storm.jpg",
+    "media/villain.jpg",
+    "media/plan.jpg",
+    "media/street.jpg",
+    "media/light.jpg",
+    "media/company.jpg",
+    "media/bobbin.jpg",
+    "media/workshop.jpg"
+  ],
+  "trailer": "media/encore-720.mp4",
+  "trailerHD": "media/encore.mp4",
+  "poster": "media/poster.jpg",
+  "captions": "media/encore.en.vtt",
+  "transcript": "media/transcript.txt",
+  "voice": "audio/pip1.mp3",
+  "voiceText": "Wind me up! I know every move you made.",
+  "voiceName": "Bobbin",
+  "wasm": "play/game.wasm",
+  "upgradeCount": 80,
+  "upgrades": "upgrades.json",
+  "tagline": "Raise the moon, record your best take and teach a wind-up theatre to play itself."
+}

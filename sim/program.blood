@@ -1,0 +1,72 @@
+namespace sim
+
+// The printed cue sheets. Each decimal digit is an entrance on one beat.
+// Odd rhythms let a later role trade a mark against a profitable collision.
+priv const SHEETS: [i32; 36] = [
+    100200300, 100020030, 200100003, 102000300, 201030000, 103000020,
+    100200300, 102000030, 200030001, 100300020, 300010200, 103020000,
+    100200300, 120000300, 200100030, 203000100, 100020003, 301002000,
+    100200300, 103002000, 200030100, 130000020, 302000100, 100030002,
+    100200300, 102000003, 200103000, 301000020, 100030020, 203010000,
+    100200300, 200010003, 102000003, 301002000, 200301000, 103000002,
+]
+priv const COUNTER: [i32; 6] = [3, 4, 5, 5, 6, 3]
+priv const TARGETS: [i32; 6] = [320, 5700, 39000, 235000, 1390000, 0]
+priv const UNITS: [i32; 6] = [1, 4, 13, 44, 158, 405]
+priv const POWERS: [i32; 9] = [100000000,10000000,1000000,100000,10000,1000,100,10,1]
+
+priv fn low(a: i32, b: i32) -> i32 { if a < b { a } else { b } }
+priv fn high(a: i32, b: i32) -> i32 { if a > b { a } else { b } }
+priv fn bit(yes: bool) -> i32 { if yes { 1 } else { 0 } }
+priv fn sum(a: i32, b: i32) -> i32 { low(LIMIT, a + b) }
+priv fn scale(a: i32, b: i32, d: i32) -> i32 {
+    let n = a.to_i64() * b.to_i64() / d.to_i64()
+    if n > 999999999 { LIMIT } else { n.to_i32() }
+}
+priv fn part(s: [i32]) -> u64 { s[ROLE].to_u64() }
+priv fn chapter(s: [i32]) -> u64 { low(5,s[ACT]).to_u64() }
+priv fn marks(s: [i32]) -> i32 { COUNTER[chapter(s)] }
+priv fn goal(s: [i32]) -> i32 { TARGETS[chapter(s)] }
+priv fn unit(s: [i32]) -> i32 { UNITS[part(s)] }
+priv fn number(s: [i32]) -> u64 {
+    if s[ACT] == 6 { return ((s[SCENE] + s[ROLE] * 3) % 6).to_u64() }
+    if s[SCENE] >= marks(s) { return ((s[SCENE] + s[EXTRA]) % 6).to_u64() }
+    s[SCENE].to_u64()
+}
+priv fn prompt(s: [i32], j: u64) -> i32 { (SHEETS[part(s)*6 + number(s)] / POWERS[j]) % 10 }
+priv fn taught(s: [i32], r: u64) -> bool { s[QUALITY+r] > 0 }
+priv fn has(s: [i32], id: u64) -> bool { s[OWN+id] > 0 }
+priv fn rank(s: [i32], branch: u64) -> i32 { s[OWN+80+branch] }
+priv fn budget(s: [i32]) -> i32 { 3 + bit(has(s,13)) + bit(has(s,17)) }
+priv fn window(s: [i32]) -> i32 { 220 + 125*s[WIDE] + 100*bit(has(s,10)) }
+priv fn ceiling(s: [i32]) -> i32 { if has(s,14) { 4 } else { 2 } }
+priv fn speed(s: [i32]) -> i32 {
+    if s[SPEED] == 0 { return 50 }
+    if s[SPEED] == 1 { return 100 }
+    if s[SPEED] == 2 { return 200 }
+    if s[SPEED] == 3 { return 300 }
+    400
+}
+priv fn add_cash(mut s: [i32], n: i32) {
+    s[CASH] = sum(s[CASH],n)
+    s[EARNED] = sum(s[EARNED],n)
+    s[GROSS] = sum(s[GROSS],n)
+}
+priv fn copy_words(mut s: [i32], from: u64, dest: u64, size: u64) {
+    for i in 0..size { s[dest+i] = s[from+i] }
+}
+priv fn clear_words(mut s: [i32], dest: u64, size: u64) {
+    for i in 0..size { s[dest+i] = 0 }
+}
+priv fn remember(mut s: [i32]) {
+    copy_words(mut s,DRAFT,PREVIOUS,9)
+    s[CAN_UNDO] = 1
+}
+priv fn clear_draft(mut s: [i32]) {
+    clear_words(mut s,DRAFT,18)
+    s[CAN_UNDO] = 0
+    s[LOCKED] = 0
+}
+priv fn ready(s: [i32]) -> bool {
+    s[ACT] < 6 && s[SCENE] >= marks(s) && s[GROSS] >= goal(s) && has(s,0) && taught(s,part(s))
+}

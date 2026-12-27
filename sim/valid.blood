@@ -1,0 +1,79 @@
+namespace sim
+
+// Validate ranges before calculating offsets, prices or scores. Untrusted
+// imports are inspected in a separate buffer, never over the playing state.
+priv fn strip_ok(s: [i32], base: u64, capacity: i32) -> bool {
+    for j in 0..9u64 {
+        let n = s[base+j]
+        if n > 0 && (cue(n) == 0 || n/16 >= INTERVAL) { return false }
+    }
+    count(s,base) <= capacity
+}
+@export("game_valid")
+pub fn game_valid(s: [i32]) -> i32 {
+    if s.len() != SIZE || s[VERSION] != 1 { return 0 }
+    for j in 0..SIZE {
+        let n = s[j]
+        // The receipt is signed where a lighting gel or costume can cost points.
+        let floor = if j == BREAKDOWN+3 { -36 } else if j == BREAKDOWN+4 { -40 } else { 0 }
+        if n < floor || n > LIMIT { return 0 }
+    }
+    if s[ROSE]>2 || s[PAID_ROSE]>2 || s[DISCOVERED]>4095 { return 0 }
+    if s[CHEERS] != 0 && (s[CHEERS] != 21 || s[BONUS] != s[CHEERS] || s[COUNTS] != 1) { return 0 }
+    if s[POSTCARDS] > 63 || (s[POSTCARDS] != 0 && s[ENDINGS] == 0) { return 0 }
+    if s[ACT] > 6 || s[ROLE] > 5 || (s[ACT] != 6 && s[ACT] != s[ROLE]) { return 0 }
+    if s[SAB] > 0 || s[CASH] > s[EARNED] || s[GROSS] > s[EARNED] { return 0 }
+    if s[CLOCK] >= LENGTH || s[TOUR_MS] >= 10000 || s[TOUR_CARRY] >= 100 || s[RUN] > GALLERY { return 0 }
+    if s[SPEED] > ceiling(s) || s[PAST_ROLE] > 5 || s[LAST_SCENE] > 5 || s[LAST_KIND] > STAGED { return 0 }
+    if s[ACT] < 6 && s[SCENE] > marks(s) { return 0 }
+    if s[ACT] > 0 && !has(s,0) { return 0 }
+    if s[WIDE]>1 || s[MAGNET]>1 || s[REWOUND]>1 || s[DIRECTOR]>1 || s[PENCIL]>1 || s[HOLD]>1 { return 0 }
+    if s[MAGNET] == 1 && !has(s,11) { return 0 }
+    if s[DIRECTOR] == 1 && (!has(s,29) || s[ACT] == 5 || s[PENCIL] != 0) { return 0 }
+    if s[ENDINGS] > 7 || s[ENDING] > 3 || s[SECRET] > 7 || s[LOCKED] > 9 { return 0 }
+    if s[ACT] == 6 && (s[ENDINGS] == 0 || s[PEAK] == 0) { return 0 }
+    if s[MATCHES] > 3 || s[TIMED] > 5 || s[DUETS] > 5 || s[GAGS] > 90 || s[CAN_UNDO] > 2 { return 0 }
+    if s[FULL] > 1 || s[FRESH] > 1 || s[REPAIRED] > 1 || s[SKIPPED] > 1 || s[RATING] > 300 { return 0 }
+    for i in 0..88u64 {
+        let prior = required(i)
+        if s[OWN+i] > (if i < 80 { 1 } else { 20 }) { return 0 }
+        if s[OWN+i] > 0 && (s[ACT] < tier(i) || (prior >= 0 && !has(s,prior.to_u64()))) { return 0 }
+    }
+    if !available(s,MOOD,s[MOOD]) || !available(s,COAT,s[COAT]) || !available(s,TEMPER,s[TEMPER]) { return 0 }
+    let score = 0i32
+    for j in 0..36u64 {
+        if s[STARS+j] > 3 { return 0 }
+        score += s[STARS+j]
+    }
+    if score != s[STAR] { return 0 }
+    for r in 0..6u64 {
+        if !strip_ok(s,MASTERS+r*9,5) || s[HAS_PIN+r] > 1 { return 0 }
+        if s[QUALITY+r] != 0 && variety(s,MASTERS+r*9) != 3 { return 0 }
+        if !strip_ok(s,REELS+r*9,5) || !strip_ok(s,ARCHIVE+r*9,5) || !strip_ok(s,TAPE+r*9,5) { return 0 }
+        let q = s[QUALITY+r]
+        if q > 300 || (q > 0 && (q < 100 || variety(s,REELS+r*9) != 3)) { return 0 }
+        if (r < s[ACT].to_u64() && q == 0) || (r > s[ACT].to_u64() && q > 0) { return 0 }
+        if q == 0 && count(s,REELS+r*9) != 0 { return 0 }
+    }
+    if !strip_ok(s,DRAFT,budget(s)) || !strip_ok(s,PREVIOUS,budget(s)) || !strip_ok(s,LAST,5) { return 0 }
+    if s[FULL] == 1 && (s[RATING] < 100 || variety(s,LAST) != 3) { return 0 }
+    if s[ARCHIVE_STYLE] > 4 || s[ARCHIVE_STYLE+1] > 10 || s[ARCHIVE_STYLE+2] > 5 { return 0 }
+    if s[TAPE_STYLE] > 4 || s[TAPE_STYLE+1] > 10 || s[TAPE_STYLE+2] > 5 { return 0 }
+    if s[ARCHIVE_SET] >= 32768 || s[TAPE_SET] >= 32768 || s[ARCHIVE_SET]%8 > 5 || s[TAPE_SET]%8 > 5 { return 0 }
+    for i in 0..5u64 {
+        let limit = if i == 4 { 4095 } else { 16777215 }
+        if s[ARCHIVE_GAGS+i] > limit || s[TAPE_GAGS+i] > limit { return 0 }
+    }
+    for j in 0..9u64 { if s[FX+j] > 4095 { return 0 } }
+    if s[BEST_CHAIN] > 9 || s[PEAK] > 300 || s[LATE] > 1 { return 0 }
+    if s[PEAK] > 0 && (s[ACT] < 5 || variety(s,ARCHIVE+45) != 3 || s[ARCHIVE_STYLE+2] != 5) { return 0 }
+    if s[BEST_PAY] > 0 && variety(s,TAPE+9*s[TAPE_STYLE+2].to_u64()) != 3 { return 0 }
+    if s[ACT] == 6 && (s[ENDING] == 0 || s[ENDINGS] & (1i32 << (s[ENDING]-1)) == 0) { return 0 }
+    if s[RUN] == LIVE && s[PENCIL] == 1 { return 0 }
+    if s[RUN] == AUDITION && s[PENCIL] == 0 { return 0 }
+    if s[RUN] == STAGED && s[PENCIL] == 0 && s[DIRECTOR] == 0 { return 0 }
+    if s[CODA] > 1 || (s[CODA] == 1 && (s[RUN] != REPLAY || s[ACT] != 6)) { return 0 }
+    if s[RUN] == REPLAY && s[PEAK] == 0 { return 0 }
+    if s[RUN] == GALLERY && s[BEST_PAY] == 0 { return 0 }
+    1
+}

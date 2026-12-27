@@ -1,0 +1,162 @@
+namespace sim
+
+// Eight trades, one pair of inventions per act. Each first invention
+// opens the next pair. The second in a pair is optional. The strings
+// in the comments are the single source for the printed catalogue.
+priv const PRICES: [i32; 80] = [
+    72,      // Brass Key | Wind up Bobbin. Your best recordings now earn applause every 9 beats, even at the desk.
+    150,     // Double Ratchet | Automatic performances earn 35% more base applause.
+    1320,    // Eager Spring | Unlock Eager. Shift every supporting entrance one beat early, wrapping at the edge.
+    2180,    // Safety Net | Complete a take missing its third kind of cue. Bobbin fills a free beat at the curtain.
+    10650,   // Sleepy Spring | Unlock Drowsy. Supporting reels enter one beat late, wrapping back to the start.
+    17600,   // Three Little Chimes | Every third automatic performance pays double.
+    76500,   // Counterweight | Unlock Contrary. Play the nine beats of supporting reels in reverse order.
+    136000,  // Spare Hands | On a solo mark, an extra paper hand joins in for 7 points.
+    459500,  // Conductor Spring | Unlock Attentive. Each supporting role plays its first three cues on your printed marks.
+    756000,  // Perpetual Motion | Each complete take also collects an automatic performance fee.
+
+    78,      // Velvet Brake | Widen the perfect live window by 100 milliseconds on both sides.
+    140,     // Magnetic Chalk | Unlock Snap. Pull a live cue one beat onto its matching mark if the space is clear.
+    1130,    // Borrowed Second | Rewind up to two beats once per live take. Rewinds never erase an earlier reel.
+    2390,    // Fourth Knot | Fit a fourth cue on the strip. Try a second trapdoor or a late laugh.
+    8700,    // Racing Flywheel | Unlock triple and quadruple speed for all performances.
+    16700,   // Kind Prompter | Forgive the first off-time live cue of each take as perfect.
+    65000,   // Heel Click | Every perfect live cue after the first adds 8 points.
+    115000,  // Fifth Knot | Fit a fifth cue on every strip. Extra entrances can make extra duets.
+    384000,  // Flying Start | Double-speed and faster live shows add 65% to the house if played to the end.
+    716500,  // Pinpoint Bow | Three perfect live marks trigger a 55-point golden curtain call.
+
+    76,      // Soft Pencil | Planned performances earn 30% more base applause.
+    144,     // Carbon Paper | Borrow any learned part as a starting strip in the editor.
+    1220,    // Splice Wheel | Roll a whole strip left or right, one beat at a time.
+    1980,    // Looking Glass | Flip all nine positions of your draft in one move.
+    9100,    // Copper Ruler | Each on-mark planned cue adds 5 points.
+    15300,   // Tacking Pins | Pin a draft to the printed beats, keeping your chosen order.
+    66500,   // Prompt Stamp | Stamp the current three printed cues straight onto your strip.
+    112000,  // Matinée Cut | A skipped show keeps at least 75% of its fee, up from 35%.
+    402500,  // Marginalia | A perfect three-mark plan adds 40 points and a shower of paper notes.
+    684000,  // Player Piano | Auto-direct stages a printed plan every other curtain. It rests in Act VI and returns for encores.
+
+    74,      // Trampoline | Moon before Trapdoor bounces the stagehand sky high for 8 points.
+    136,     // Feather Bed | Trapdoor before Moon puffs up a bed of feathers for 13 points.
+    1060,    // Silver Lining | Rain and Moon together paint a rainbow for 22 points.
+    2080,    // Lightning Rod | Bolt and Trapdoor together electrify the floor for 26 points.
+    9800,    // Banana Skin | Fall and Trapdoor together send the Baron flying for 34 points.
+    15400,   // Hall of Mirrors | A second Laugh calls in a double for 28 points.
+    66500,   // Houseboat | House and Rain together launch a paper boat for 40 points.
+    117500,  // Lamplighter | Spin and Bolt together light every window for 42 points.
+    441000,  // Moon Lens | Spot and Moon together cast a golden halo for 52 points.
+    725500,  // Bouquet Cannon | Sweep and Bow together fill the stage with roses for 65 points.
+
+    82,      // Amber Shells | Light extra footlamps. Every complete take adds 6 points.
+    156,     // Rose Gel | Unlock Rose. Earn 5 points per occupied beat but lose 2 per solo.
+    1150,    // Blue Hour | Unlock Blue. Solos earn 11 points each but tandem beats lose 3.
+    2290,    // Storm Glass | Bolt followed by Rain calls sheet lightning for 18 points.
+    9400,    // Follow Spot | A moving pool of light follows the lead. Live takes add 12 points.
+    16000,   // Green Glass | Unlock Jade. Each precise live cue or planned mark adds 10 points. Each missed mark costs 6.
+    74000,   // Firefly Wire | Duets light the rigging. Each duet after the first adds 10 points.
+    116000,  // Star Marquee | A chain of at least three lit beats flashes your name for 24 points.
+    422500,  // Prism | Unlock Prism. Change color every three beats for 16 points per third you play in.
+    729000,  // Afterglow | Colored gels double the point value of your lighting mood, including penalties.
+
+    79,      // Stage Whisper | Answer one of your own cues on the very next beat for 5 points per pair.
+    156,     // Full Billing | Each different cue in a complete take adds another 2 points.
+    1290,    // Cross Talk | Each beat shared with a recorded player adds 8 points.
+    2130,    // Call and Answer | Play on the beat after a supporting entrance for 9 points.
+    10900,   // Three’s Company | Lead plus two or more supporting players earns 12 points per trio.
+    18500,   // Roundelay | Playing in all three groups of beats with support adds 18 points.
+    69000,   // Soft Shoe | Three consecutive busy beats earn a 22-point tap break.
+    130000,  // Tandem Bow | End your strip in sync with a supporting reel for 26 points.
+    431000,  // Company Line | A five-part collision adds 40 points per beat and brings the house to its feet.
+    734500,  // We All Fall Down | End a complete take with three or more duets to collect a second touring fee.
+
+    80,      // Scarlet Sash | Wear for +35% live base applause but 20% less automatic income.
+    148,     // Fool’s Bells | Wear for 7 points per missed mark. Lose the usual 3 points per precise live cue.
+    1180,    // Rain Cape | Wear for 14 points per storm entrance in the cast but 8 fewer per solo.
+    2030,    // Long Gloves | Wear to reach a supporting cue one beat behind for a duet. Lose 12 base points.
+    10250,   // Velvet Mask | Wear to steal 18 points per solo. No points for a shared beat itself.
+    16700,   // Paper Crown | Wear for 6 points per trick set owned. Planned shows lose 15% base applause.
+    73000,   // Whirling Skirt | Wear for 9 points per dancing house cue. Leave the final beat free or lose 20.
+    131000,  // Swallow Wings | Wear for 42 points on the last beat. Lose 5 points for each earlier lead cue.
+    434000,  // Midnight Tails | Wear for +70% automatic and tour base applause but 25% less lead base applause.
+    747000,  // Patchwork Train | Wear to double trick-set points. Lose 10 points per missed mark.
+
+    88,      // Front Row | Unfold the first stalls. Every lead show gains 15% base applause.
+    165,     // Red Boxes | Open the side boxes for 3 more points per lead cue.
+    1150,    // Painted Coach | Send an extra tour coach for +50% touring base applause.
+    2210,    // Sleeper Car | Extend offline tour earnings from two to six hours.
+    10800,   // Balcony Seats | Fill the balcony. A complete take earns 35% more base applause.
+    18850,   // Sunday Matinée | Collect one touring fee with every automatic performance.
+    76500,   // Night Express | Add 75% to touring base applause and another two hours to the offline cap.
+    138500,  // Crystal Chandelier | Hang a crystal lustre. Each different lit mood or costume in use adds 22 points.
+    482500,  // Gold Playbills | Each earned score mark adds 2% to touring base applause.
+    826000,  // Open Roof | Let in the stars. Every unlocked acting part adds 12% to lead and automatic base applause.
+]
+// 80 Coil tension | Each rank adds 12% to automatic base applause.
+// 81 Resin | Each rank adds 10% to live base applause.
+// 82 Printer’s ink | Each rank adds 10% to planned base applause.
+// 83 Gilt paint | Each rank adds 5 points per trick-set gag.
+// 84 Lamp oil | Each rank adds 6% to lead base applause.
+// 85 Bouquets | Each rank adds 4 points per duet.
+// 86 Sequins | Each rank adds 10% to lead base applause while dressed.
+// 87 Rail passes | Each rank adds 15% to touring base applause.
+
+priv fn cost(id: u64, level: i32) -> i32 {
+    if id < 80 { return PRICES[id] }
+    let n: i32 = 195 + (id.to_i32()-80)*5
+    for _i in 0..level { n += n/2 }
+    n
+}
+priv fn required(id: u64) -> i32 {
+    if id >= 80 { return (id.to_i32()-80)*10 }
+    if id == 0 { return -1 }
+    if id % 10 == 0 { return 0 }
+    if id % 2 == 1 { return id.to_i32()-1 }
+    id.to_i32()-2
+}
+priv fn tier(id: u64) -> i32 {
+    if id >= 80 { return 1 }
+    (id.to_i32() % 10) / 2
+}
+priv fn obstruction(s: [i32], id: u64) -> i32 {
+    if s[OWN+id] >= (if id < 80 { 1 } else { 20 }) { return 1 }
+    if s[ACT] < tier(id) { return 2 }
+    let prior = required(id)
+    if prior >= 0 && !has(s,prior.to_u64()) { return 3 }
+    if s[CASH] < cost(id,s[OWN+id]) { return 4 }
+    0
+}
+priv fn mood_id(v: i32) -> u64 { match v { 1 => 41, 2 => 42, 3 => 45, _ => 48 } }
+priv fn spring_id(v: i32) -> u64 { match v { 1 => 2, 2 => 4, 3 => 6, _ => 8 } }
+priv fn available(s: [i32], slot: u64, v: i32) -> bool {
+    if v == 0 { return true }
+    if slot == MOOD { return v <= 4 && has(s,mood_id(v)) }
+    if slot == TEMPER { return v <= 4 && has(s,spring_id(v)) }
+    slot == COAT && v <= 10 && has(s,59+v.to_u64())
+}
+priv fn buy(mut s: [i32], id: u64) -> i32 {
+    if obstruction(s,id) != 0 { return 0 }
+    let due = cost(id,s[OWN+id])
+    s[CASH] -= due
+    s[OWN+id] += 1
+    if id == 11 { s[MAGNET] = 1 }
+    if id == 0 { s[CLOCK] = 0 }
+    1
+}
+priv fn refund(mut s: [i32]) -> i32 {
+    let credit: i32 = 0
+    for i in 1..88u64 {
+        for k in 0..s[OWN+i] { credit = sum(credit,cost(i,k)) }
+        s[OWN+i] = 0
+    }
+    s[CASH] = sum(s[CASH],credit)
+    s[SPEED] = low(2,s[SPEED])
+    s[MOOD] = 0
+    s[COAT] = 0
+    s[TEMPER] = 0
+    s[MAGNET] = 0
+    s[DIRECTOR] = 0
+    // Old five-note performances are art, not equipment. They stay in the archive.
+    clear_draft(mut s)
+    credit
+}

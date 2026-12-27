@@ -1,0 +1,230 @@
+namespace sim
+
+priv struct Review {
+    uncut: i32 = 0
+    pay: i32 = 0
+    marks: i32 = 0
+    precise: i32 = 0
+    pairs: i32 = 0
+    tricks: i32 = 0
+    pattern: i32 = 0
+    full: i32 = 0
+    merit: i32 = 0
+    lead: i32 = 0
+    chorus: i32 = 0
+    sets: i32 = 0
+    lights: i32 = 0
+    wardrobe: i32 = 0
+    percent: i32 = 0
+    keep: i32 = 100
+    notes: i32 = 0
+    chain: i32 = 0
+    busy: i32 = 0
+}
+
+priv fn partners(s: [i32], j: u64) -> i32 {
+    let n = 0i32
+    for r in 0..6u64 { if r != part(s) && arrangement(s,r,j) > 0 { n += 1 } }
+    n
+}
+priv fn prop_cue(s: [i32], tape: bool, r: u64, j: u64) -> i32 {
+    if tape { return performing(s,r,j) }
+    arrangement(s,r,j)
+}
+priv fn effects(s: [i32], j: u64) -> i32 { set_fx(s,j,false) }
+priv fn set_fx(s: [i32], j: u64, tape: bool) -> i32 {
+    let moon = cue(prop_cue(s,tape,0,j))
+    let rain = cue(prop_cue(s,tape,1,j))
+    let villain = cue(prop_cue(s,tape,2,j))
+    let house = cue(prop_cue(s,tape,3,j))
+    let spot = cue(prop_cue(s,tape,4,j))
+    let prior_moon = false
+    let prior_trap = false
+    let prior_laugh = false
+    let prior_bolt = false
+    for k in 0..j {
+        let earlier = cue(prop_cue(s,tape,0,k))
+        if earlier == 1 { prior_moon = true }
+        if earlier == 2 { prior_trap = true }
+        if cue(prop_cue(s,tape,2,k)) == 2 { prior_laugh = true }
+        if cue(prop_cue(s,tape,1,k)) == 2 { prior_bolt = true }
+    }
+    let fx = 0i32
+    if has(s,30) && moon == 2 && prior_moon { fx += 1 }
+    if has(s,31) && moon == 1 && prior_trap { fx += 2 }
+    if has(s,32) && rain == 3 && moon == 1 { fx += 4 }
+    if has(s,33) && rain == 2 && moon == 2 { fx += 8 }
+    if has(s,34) && villain == 3 && moon == 2 { fx += 16 }
+    if has(s,35) && villain == 2 && prior_laugh { fx += 32 }
+    if has(s,36) && house == 1 && rain == 3 { fx += 64 }
+    if has(s,37) && house == 2 && rain == 2 { fx += 128 }
+    if has(s,38) && spot == 1 && moon == 1 { fx += 256 }
+    if has(s,39) && spot == 3 && moon == 3 { fx += 512 }
+    if has(s,43) && rain == 3 && prior_bolt { fx += 1024 }
+    if has(s,7) && !tape && s[DRAFT+j] > 0 && partners(s,j) == 0 && prompt(s,j) == cue(s[DRAFT+j]) { fx += 2048 }
+    fx
+}
+priv const GAG_SCORE: [i32;10] = [8,13,22,26,34,28,40,42,52,65]
+
+priv fn review(s: [i32], live: bool, keep: i32) -> Review {
+    let v = Review {}
+    v.keep = keep
+    let solo = 0i32
+    let precise_marks = 0i32
+    let thirds = 0i32
+    let run = 0i32
+    let storm = 0i32
+    let dance = 0i32
+    let last_sync = false
+    let last_hit = false
+    let last_cast = false
+    let kinds = variety(s,DRAFT)
+    v.full = bit(kinds == 3)
+
+    for j in 0..9u64 {
+        let note = s[DRAFT+j]
+        let support = partners(s,j)
+        let hit = note != 0
+        let on_mark = hit && prompt(s,j) == cue(note)
+        let sync = hit && (support > 0 || (s[COAT] == 4 && last_cast))
+        if support > 0 || hit {
+            v.busy += 1
+            run += 1
+            v.chain = high(v.chain,run)
+        } else { run = 0 }
+        if hit {
+            v.notes += 1
+            v.marks += bit(on_mark)
+            if grade(note) == 1 {
+                v.precise += 1
+                precise_marks += bit(on_mark)
+            }
+            thirds = thirds | (1i32 << (j/3).to_i32())
+            if last_hit && has(s,50) { v.chorus += 5 }
+            if last_cast && has(s,53) { v.chorus += 9 }
+            if sync {
+                v.pairs += 1
+                if s[COAT] != 5 { v.chorus += 4 + 8*bit(has(s,52)) + rank(s,5)*4 }
+                if support >= 2 && has(s,54) { v.chorus += 12 }
+                if support >= 4 && has(s,58) { v.chorus += 40 }
+            } else { solo += 1 }
+            last_sync = sync
+        }
+        if arrangement(s,1,j) > 0 { storm += 1 }
+        if arrangement(s,3,j) > 0 { dance += 1 }
+        last_cast = support > 0
+        last_hit = hit
+        let bits = effects(s,j)
+        v.pattern = v.pattern | bits
+        for i in 0..10u64 {
+            if bits & (1i32 << i.to_i32()) != 0 {
+                v.tricks += 1
+                v.sets += GAG_SCORE[i] + 5*rank(s,3)
+            }
+        }
+        if bits & 1024 != 0 { v.lights += 18 }
+        if bits & 2048 != 0 { v.chorus += 7 }
+    }
+    // No independent rig earns for an empty or absent player.
+    if v.notes == 0 { return Review {} }
+    let spans = bit(thirds & 1 > 0)+bit(thirds & 2 > 0)+bit(thirds & 4 > 0)
+    let missed = 3-v.marks
+    let aligned = bit(missed == 0)
+    let complete = v.full
+    v.lead = 4*v.notes + 6*v.marks + 8*complete + 5*aligned
+    v.merit = 100*complete + 12*v.marks + 4*v.notes + 3*v.precise + 2*v.pairs + v.tricks
+    v.percent = 100 + 6*rank(s,4) + 15*bit(has(s,70)) + 35*complete*bit(has(s,74))
+    v.lead += 3*v.notes*bit(has(s,71))
+    if has(s,79) { v.percent += 12*(chapter(s).to_i32()+1) }
+    if live {
+        if s[ROSE] != 0 { v.lead += 15 }
+        if s[COAT] != 2 { v.lead += 3*v.precise }
+        if has(s,16) { v.lead += high(0,v.precise-1)*8 }
+        if has(s,18) && s[SPEED] >= 2 && keep == 100 { v.percent += 65 }
+        if has(s,19) && precise_marks == 3 { v.lead += 55 }
+        if has(s,44) { v.lights += 12 }
+        v.percent += 10*rank(s,1)
+    } else {
+        v.lead += v.marks*bit(has(s,24))*5 + 40*aligned*bit(has(s,28))
+        v.percent += 30*bit(has(s,20)) + 10*rank(s,2)
+    }
+    v.chorus += 6*complete*bit(has(s,51))
+    if has(s,55) && spans == 3 && v.pairs >= 1 { v.chorus += 18 }
+    if has(s,56) && v.chain >= 3 { v.chorus += 22 }
+    if has(s,57) && last_sync { v.chorus += 26 }
+    if has(s,40) { v.lights += 6*complete }
+    if has(s,46) { v.lights += 10*high(0,v.pairs-1) }
+    if has(s,47) && v.chain >= 3 { v.lights += 24 }
+    if has(s,77) { v.lights += 22*(bit(s[COAT] > 0)+bit(s[MOOD] > 0)) }
+    let mood = match s[MOOD] {
+        1 => 5*v.busy - 2*solo,
+        2 => 11*solo - 3*v.pairs,
+        3 => 10*(if live { v.precise } else { v.marks }) - 6*missed,
+        4 => 16*spans,
+        _ => 0,
+    }
+    v.lights += mood*(1+bit(has(s,49)))
+    if s[COAT] > 0 { v.percent += rank(s,6)*10 }
+    match s[COAT] {
+        1 => { if live { v.percent += 35 } },
+        2 => v.wardrobe = 7*missed,
+        3 => v.wardrobe = 14*storm - 8*solo,
+        4 => v.wardrobe = -12,
+        5 => v.wardrobe = 18*solo,
+        6 => {
+            for id in 30..40u64 { v.wardrobe += 6*bit(has(s,id)) }
+            if !live { v.percent -= 15 }
+        },
+        7 => v.wardrobe = 9*dance - 20*bit(s[DRAFT+8] != 0),
+        8 => v.wardrobe = 47*bit(s[DRAFT+8] != 0)-5*v.notes,
+        9 => v.percent -= 25,
+        10 => v.wardrobe = v.sets - 10*missed,
+        _ => {},
+    }
+    // A partial show can earn a little, but cannot exploit supporting players.
+    let raw = high(3,v.lead+v.chorus+v.sets+v.lights+v.wardrobe)
+    if complete == 0 { raw = low(raw,8*v.notes) }
+    v.uncut = scale(raw*unit(s),v.percent,100)
+    v.pay = scale(v.uncut,keep,100)
+    v
+}
+
+// Two requirements for each stop. First five parts each have a pair of
+// signature tricks. The company must sustain the entire nine-beat phrase.
+priv fn postmark(s: [i32], v: Review) -> i32 {
+    if s[ACT] != 6 { return 0 }
+    if s[ROLE] < 5 { return (v.pattern >> (2*s[ROLE])) & 3 }
+    bit(v.chain == 9) + 2*bit(v.pairs >= 3 && cue(s[DRAFT+8]) == 3)
+}
+
+priv fn auto_fee(s: [i32], serial: i32) -> i32 {
+    if !has(s,0) { return 0 }
+    let base = 0i32
+    for r in 0..6u64 {
+        if taught(s,r) { base += UNITS[r]*(10+s[QUALITY+r]/18) }
+    }
+    let mult = 100 + 30*chapter(s).to_i32() + 35*bit(has(s,1)) + 12*rank(s,0)
+    if has(s,79) { mult += 12*(chapter(s).to_i32()+1) }
+    if s[COAT] == 1 { mult -= 20 }
+    if s[COAT] == 9 { mult += 70 }
+    if has(s,5) && serial % 3 == 0 { mult *= 2 }
+    let bonus = if has(s,75) { tour_fee(s) } else { 0 }
+    scale(base,mult,100) + bonus
+}
+// Quoted per 10 seconds of real time. Only the acts that have moved on tour.
+priv fn tour_fee(s: [i32]) -> i32 {
+    let base = 0i32
+    for r in 0..chapter(s) { base += UNITS[r]*(16+s[QUALITY+r]/8) }
+    let mult = 100 + 50*bit(has(s,72)) + 75*bit(has(s,76)) + 15*rank(s,7)
+    if s[COAT] == 9 { mult += 70 }
+    if has(s,78) { mult += 2*s[STAR] }
+    scale(base,mult,100)
+}
+priv fn cap(s: [i32]) -> i32 { 7200+14400*bit(has(s,73))+7200*bit(has(s,76)) }
+priv fn offline(mut s: [i32], seconds: i32) -> i32 {
+    let n = low(LIMIT-s[CASH],scale(tour_fee(s),low(cap(s),seconds),10))
+    s[OFFLINE] = n
+    s[TOUR_PAID] = sum(s[TOUR_PAID],n)
+    add_cash(mut s,n)
+    n
+}

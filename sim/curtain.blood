@@ -1,0 +1,190 @@
+namespace sim
+
+priv fn critic(mut s: [i32], v: Review) {
+    s[MATCHES] = v.marks
+    s[TIMED] = v.precise
+    s[DUETS] = v.pairs
+    s[GAGS] = v.tricks
+    s[FULL] = v.full
+    s[RATING] = v.merit
+    s[BREAKDOWN] = v.lead
+    s[BREAKDOWN+1] = v.chorus
+    s[BREAKDOWN+2] = v.sets
+    s[BREAKDOWN+3] = v.lights
+    s[BREAKDOWN+4] = v.wardrobe
+    s[BREAKDOWN+5] = v.percent
+    s[BREAKDOWN+6] = v.keep
+    s[BREAKDOWN+7] = v.chain
+    s[BREAKDOWN+8] = v.busy
+    s[BREAKDOWN+9] = v.notes
+    s[BEST_CHAIN] = high(s[BEST_CHAIN],v.chain)
+    for j in 0..9u64 { s[FX+j] = effects(s,j) }
+}
+
+priv fn pay_company(mut s: [i32]) -> i32 {
+    s[WINDS] = sum(s[WINDS],1)
+    let income = auto_fee(s,s[WINDS])
+    s[LAST_AUTO] = income
+    add_cash(mut s,income)
+    income
+}
+priv fn stop(mut s: [i32]) {
+    s[RUN] = 0
+    s[CODA] = 0
+    s[CLOCK] = 0
+    s[HOLD] = 0
+    s[LOCKED] = 0
+}
+priv fn take_home(s: [i32]) -> i32 {
+    let min = if has(s,27) { 75 } else { 35 }
+    min + (100-min)*s[CLOCK]/LENGTH
+}
+// The audience roots for a first-time stagehand after a false start.
+// Even one paid cue (8) plus a clean plan (43) can now buy the key (72).
+priv fn welcome_back(s: [i32]) -> i32 {
+    if s[ACT] == 0 && s[SHOWS] > 0 && s[COUNTS] == 0 && !has(s,0) { 21 } else { 0 }
+}
+priv fn request_met(s: [i32], v: Review) -> bool {
+    if s[ACT] != 6 { return false }
+    match s[SCENE]%5 {
+        0 => v.marks == 3,
+        1 => v.pairs >= 1,
+        2 => v.busy >= 5,
+        3 => v.tricks >= 1 || v.precise >= 3 || v.chain >= 3,
+        _ => v.pairs >= 2,
+    }
+}
+priv fn award_marks(mut s: [i32], v: Review) {
+    let i = STARS+part(s)*6+number(s)
+    if v.marks > s[i] {
+        s[STAR] += v.marks - s[i]
+        s[i] = v.marks
+    }
+    let r = part(s)
+    s[COUNTS+r] = sum(s[COUNTS+r],1)
+    s[SHOWCASE+r] = high(s[SHOWCASE+r],s[PAY])
+    if s[ACT] == 6 {
+        s[SCENE] = sum(s[SCENE],1)
+    } else {
+        if s[SCENE] < marks(s) { s[SCENE] += 1 } else { s[EXTRA] = sum(s[EXTRA],1) }
+    }
+}
+priv fn curtain(mut s: [i32], fast: bool) -> i32 {
+    if s[RUN] == AUDITION || s[RUN] == REPLAY || s[RUN] == GALLERY {
+        stop(mut s)
+        return 3
+    }
+    if s[RUN] == 0 { return 0 }
+    rescue(mut s)
+    let keep = if fast { take_home(s) } else { 100 }
+    let v = review(s,s[RUN] == LIVE,keep)
+    let r = part(s)
+    s[CHEERS] = v.full * welcome_back(s)
+    critic(mut s,v)
+    s[SHOWS] = sum(s[SHOWS],1)
+    s[LAST_KIND] = s[RUN]
+    s[LAST_SCENE] = number(s).to_i32()
+    s[PAST_ROLE] = s[ROLE]
+    s[FRESH] = 0
+    s[SKIPPED] = bit(fast)
+    s[PAID_ROSE] = s[ROSE]
+    s[ROSE] = 0
+    s[BONUS] = s[CHEERS]
+    s[PAY] = v.pay
+    s[RECENT] = s[CHALLENGE]
+    copy_words(mut s,DRAFT,LAST,9)
+    if v.full == 1 {
+        if postmark(s,v) == 3 { s[POSTCARDS] = s[POSTCARDS] | (1i32 << s[ROLE]) }
+        s[TOT_GAGS] = sum(s[TOT_GAGS],v.tricks)
+        s[TOT_PAIRS] = sum(s[TOT_PAIRS],v.pairs)
+        for j in 0..9u64 { s[DISCOVERED] = s[DISCOVERED] | s[FX+j] }
+        if s[RUN] == LIVE { s[COUNT_LIVE] = sum(s[COUNT_LIVE],1) }
+        else { s[COUNT_PLAN] = sum(s[COUNT_PLAN],1) }
+        if has(s,9) { s[BONUS] += auto_fee(s,s[WINDS]+1) }
+        if has(s,59) && v.pairs >= 3 { s[BONUS] += tour_fee(s) }
+        if request_met(s,v) {
+            s[CHALLENGE] = sum(s[CHALLENGE],1)
+            s[BONUS] += v.uncut/2
+        }
+        s[PAY] += scale(s[BONUS],keep,100)
+        if s[ACT] == 5 && v.merit >= s[PEAK] {
+            save_cast(mut s,ARCHIVE,ARCHIVE_STYLE)
+            s[PEAK] = v.merit
+        }
+        if s[PAY] >= s[BEST_PAY] {
+            save_cast(mut s,TAPE,TAPE_STYLE)
+            s[BEST_PAY] = s[PAY]
+        }
+        if v.merit > s[QUALITY+r] {
+            copy_words(mut s,DRAFT,MASTERS+9*r,9)
+            if s[HAS_PIN+r] == 0 { copy_words(mut s,DRAFT,REELS+9*r,9) }
+            s[QUALITY+r] = v.merit
+            s[FRESH] = 1
+        }
+        award_marks(mut s,v)
+        s[STREAK] = sum(s[STREAK],1)
+    } else { s[STREAK] = 0 }
+    s[APPLAUSE+r] = sum(s[APPLAUSE+r],s[PAY])
+    let pay = s[PAY]
+    add_cash(mut s,pay)
+    stop(mut s)
+    clear_draft(mut s)
+    1
+}
+// A time step accepts real milliseconds. Browser suspension never accumulates
+// input or advances the playhead. Offstage tours are settled separately.
+priv fn advance(mut s: [i32], ms: i32) -> i32 {
+    if s[HOLD] != 0 || ms <= 0 || ms > 1000 { return 0 }
+    let fee = tour_fee(s)
+    s[TOUR_MS] += fee*ms
+    if s[TOUR_MS] >= 10000 {
+        let money = s[TOUR_MS]/10000
+        s[TOUR_MS] %= 10000
+        s[TOUR_PAID] = sum(s[TOUR_PAID],money)
+        add_cash(mut s,money)
+    }
+    let delta = speed(s)*ms + s[TOUR_CARRY]
+    s[TOUR_CARRY] = delta%100
+    s[CLOCK] += delta/100
+    if s[CLOCK] < LENGTH { return 0 }
+    if s[RUN] != 0 { return curtain(mut s,false) }
+    s[CLOCK] %= LENGTH
+    if has(s,0) {
+        let _ = pay_company(mut s)
+        if s[DIRECTOR] != 0 && s[ACT] != 5 && s[PENCIL] == 0 && !ready(s) {
+            stamp(mut s)
+            start_run(mut s,STAGED)
+        }
+        return 2
+    }
+    0
+}
+priv fn turn_page(mut s: [i32]) {
+    s[ROLE] = low(5,s[ACT])
+    s[SCENE] = 0
+    s[EXTRA] = 0
+    s[GROSS] = 0
+    s[STREAK] = 0
+    s[DIRECTOR] = 0
+    if s[SPEED] > 1 { s[SPEED] = 1 }
+    clear_draft(mut s)
+    stop(mut s)
+}
+priv fn choose_ending(mut s: [i32], which: i32) -> i32 {
+    if s[ACT] != 5 || !ready(s) || which < 1 || which > 3 { return 0 }
+    if which == 3 && s[STAR] < 60 && s[SECRET] != 7 { return 0 }
+    s[ENDING] = which
+    s[ENDINGS] = s[ENDINGS] | (1i32 << (which-1))
+    s[ACT] = 6
+    s[RUNS] = sum(s[RUNS],1)
+    turn_page(mut s)
+    1
+}
+priv fn pin_last(mut s: [i32]) -> i32 {
+    if s[FULL] != 1 || s[PAST_ROLE] != s[ROLE] { return 0 }
+    let r = part(s)
+    copy_words(mut s,LAST,REELS+9*r,9)
+    s[HAS_PIN+r] = 1
+    s[FRESH] = 1
+    1
+}

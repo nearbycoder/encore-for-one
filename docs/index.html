@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Encore for One · A paper theatre game</title>
+  <meta name="description" content="Raise the moon. Take a bow. Teach a wind-up company your best moves in a free, single-player time-loop game. Six acts, 80 inventions and three endings.">
+  <meta name="theme-color" content="#240e1d">
+  <link rel="canonical" href="https://nearbycoder.github.io/encore-for-one/">
+  <meta property="og:title" content="Encore for One">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nearbycoder.github.io/encore-for-one/">
+  <meta property="og:description" content="A closing-night comedy for one stagehand and a company of wind-up actors. Play free in your browser.">
+  <meta property="og:image" content="https://nearbycoder.github.io/encore-for-one/art/curtain-call.webp">
+  <meta property="og:image:alt" content="A paper stagehand swings from a rope beside a brass moon.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="art/curtain-call.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="signature.css">
+  <link rel="stylesheet" href="playbill.css">
+</head>
+<body id="top">
+  <a class="skip-nav" href="#main">Skip to the playbill</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="imprint" href="#top"><span class="seal" aria-hidden="true"></span>The Paper Theatre</a>
+      <nav id="contents" aria-label="Playbill">
+        <a href="#show">The show</a><a href="#cast">Cast &amp; voices</a><a href="#guide">How to play</a><a href="#credits">Credits</a>
+      </nav>
+      <div class="door">
+        <a class="admit" href="play/"><span data-ico="play"></span><span data-play>Play now</span></a>
+        <button id="contents-key" aria-label="Open navigation" aria-expanded="false" aria-controls="contents"><span data-ico="menu"></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap bill">
+        <div class="typeset">
+          <div class="rubric kicker">A clockwork comedy in six acts</div>
+          <h1 id="title" class="signature"><span class="ink">Encore</span> <span class="sub"><em>for</em> <span class="ink">One</span></span></h1>
+          <p class="lede">You’re the last stagehand. Raise the moon, take a bow and teach a wind-up company to play back your best moves.</p>
+          <div class="actions">
+            <a class="big-play button gold" href="play/"><span data-ico="play"></span><span data-play>Play now</span></a>
+            <a class="ticket-link" aria-label="Watch trailer 0:52" aria-haspopup="dialog" href="media/encore-720.mp4" data-watch><span class="ticket-icon" data-ico="play"></span>Watch trailer <span class="length">0:52</span></a>
+          </div>
+          <p class="smallprint" id="fresh">Free <i>✦</i> Single player <i>✦</i> Saves locally</p>
+          <p class="smallprint" id="returning" hidden>Saved in this browser <i>✦</i> <a href="play/?restart">Start over</a></p>
+          <p class="pad-note" id="pad-hint" hidden>D-pad to move · A to choose · Start to play</p>
+        </div>
+        <figure class="cover">
+          <img src="art/curtain-call.webp" width="1672" height="941" fetchpriority="high" alt="In a miniature theatre, a paper stagehand hangs from a pulley, balancing on a smiling crescent moon.">
+          <span class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <button class="footlight illustration" data-lamp="0" aria-pressed="false" aria-label="Light the footlamp under the moon"><span></span></button>
+        </figure>
+      </div>
+    </section>
+    <div class="paper pages">
+      <section class="wrap spread" id="show" aria-labelledby="bill-title">
+        <div class="synopsis">
+          <div class="kicker chapter"><span>01</span> Tonight’s programme</div>
+          <h2 id="bill-title">A theatre that <br><em>remembers.</em></h2>
+          <p>It’s closing night. Five empty coats hang in the wings. The clock has struck eleven three times already. Someone in seat B12 is still applauding.</p>
+          <p>Every part of this incremental game starts with a performance. Record nine beats and wind up Bobbin, your paper understudy. Now you can play the storm while he works the moon.</p>
+          <p>Send one act on tour to earn applause while you rehearse the next. Find the missing troupe and bring your recordings together for one last show.</p>
+          <a class="inline-watch" aria-haspopup="dialog" href="media/encore-720.mp4" data-watch><span data-ico="play"></span> Watch the gameplay trailer</a>
+        </div>
+        <figure class="album" aria-label="Gameplay screenshots" id="gallery">
+          <a class="picture" id="enlarge" aria-haspopup="dialog" href="media/storm.jpg" aria-description="Enlarge screenshot">
+            <img id="still" decoding="async" src="media/storm.jpg" width="1920" height="1080" alt="Odo strikes a lightning bolt over the trapdoor as Bobbin disappears through the boards.">
+            <span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6"/></svg></span>
+          </a>
+          <figcaption>
+            <div class="arrows"><button data-photo="-1" aria-label="Previous screenshot"><span data-ico="back"></span></button><button data-photo="1" aria-label="Next screenshot"><span data-ico="next"></span></button></div>
+            <div class="plate" aria-live="polite" aria-atomic="true"><span class="kicker" id="plate-num">On stage · 04 / 09</span><span id="plate-name">A bolt and a trapdoor</span></div>
+          </figcaption>
+          <div class="thumbs" role="group" aria-label="Choose a screenshot"></div>
+        </figure>
+      </section>
+    </div>
+    <section class="cast" id="cast" aria-labelledby="cast-title">
+      <div class="wrap">
+        <div class="rubric kicker">The company</div>
+        <h2 id="cast-title">Voices in the wings</h2>
+        <p>Choose a portrait to hear a line from the show.</p>
+        <div class="cameos" role="group" aria-label="The cast">
+          <button data-voice="pip1" aria-pressed="false"><span class="cameo"><span class="portrait pip"></span></span><strong>Bobbin</strong><small>The understudy</small></button>
+          <button data-voice="odo2" aria-pressed="false"><span class="cameo"><span class="portrait odo"></span></span><strong>Odo</strong><small>The weather man</small></button>
+          <button data-voice="tock1" aria-pressed="false"><span class="cameo"><span class="portrait tock"></span></span><strong>Baron Tock</strong><small>The villain</small></button>
+          <button data-voice="lark1" aria-pressed="false"><span class="cameo"><span class="portrait lark"></span></span><strong>Lark</strong><small>The painter</small></button>
+          <button data-voice="vesper2" aria-pressed="false"><span class="cameo"><span class="portrait vesper"></span></span><strong>Vesper</strong><small>The lamplighter</small></button>
+        </div>
+        <div class="line">
+          <button id="read-line" aria-label="Play Bobbin’s line"><span data-ico="sound"></span></button>
+          <blockquote aria-live="polite" aria-atomic="true" id="quotation">“Wind me up! I know every move you made.”</blockquote>
+        </div>
+        <div class="limelight"><button class="footlight" data-lamp="1" aria-pressed="false" aria-label="Light the company footlamp"><span></span></button></div>
+      </div>
+    </section>
+    <div class="paper pages">
+      <section class="wrap play-notes" id="guide" aria-labelledby="guide-title">
+        <div class="desk">
+          <div class="kicker chapter"><span>02</span> How to play</div>
+          <h2 id="guide-title">Your first <em>take.</em></h2>
+          <p>Play <b>Moon</b>, <b>Trapdoor</b> and <b>Bow</b> in one take. Follow the colored beats for a bigger hand. Miss an entrance? Catch the rose or finish your strip in <b>Plan</b>, with no timer.</p>
+          <div class="sample" aria-label="Example score. Moon on beat one, Trapdoor on four, Bow on seven." role="img"></div>
+          <div class="index">
+            <details open>
+              <summary>Mouse &amp; touch</summary>
+              <p>Tap Moon to start in Live. Tap the other cues when the red needle reaches their marks. In Plan, select a beat and a cue, use the eye to audition, then choose <b>Stage it</b>. Tap a filled beat twice to clear it. No dragging required.</p>
+            </details>
+            <details>
+              <summary>Keyboard</summary>
+              <p>Use <b>1 2 3</b> or <b>J K L</b> for cues. <b>P</b> changes mode. In Plan use the arrows to select a beat, <b>U</b> for undo, <b>V</b> to audition and <b>Enter</b> to stage. <b>F</b> changes speed, <b>S</b> skips, <b>G</b> catches a rose. Press <b>W</b> for Workshop, <b>C</b> for Company and <b>Esc</b> for the menu. Use Tab and Enter to navigate.</p>
+            </details>
+            <details>
+              <summary>Standard gamepad</summary>
+              <p>Press a button to connect. Cue with <b>A X Y</b>, change mode with <b>LB</b>, catch with <b>RB</b> and stage or skip with <b>RT</b>. Try <b>LT</b> for speed, <b>Select</b> for Workshop and <b>Start</b> for the menu. Move focus with the D-pad, choose with A and back out with B. Some browsers need a tap or keystroke for sound.</p>
+            </details>
+            <details>
+              <summary>Assists &amp; saves</summary>
+              <p>Look in Menu → Settings for wider timing, reduced motion, gentler flashes, captions and separate volume controls. Menu → Saves lets you keep a backup, export, import or restart. Tours earn for up to two hours away, extendable to eight. Your clockwork players rest when the tab is hidden.</p>
+            </details>
+          </div>
+        </div>
+        <div class="workroom">
+          <div class="kicker chapter"><span>03</span> The workshop</div>
+          <h2>80 <em>inventions.</em></h2>
+          <p>Spend your first <b>72 applause</b> on the Brass Key. Then choose your specialty, from precise live timing to self-running machinery. Trade everything but the key back for a full refund.</p>
+          <div class="cabinet">
+            <div class="proof">
+              <div class="kicker">From the catalogue</div>
+              <div class="arrows"><button data-trade="-1" aria-label="Previous workshop branch"><span data-ico="back"></span></button><button data-trade="1" aria-label="Next workshop branch"><span data-ico="next"></span></button></div>
+            </div>
+            <div id="specimen" aria-live="polite" aria-atomic="true">
+              <span class="stamp" data-ico="trap"></span>
+              <div><span id="trade" class="kicker">Trick sets · 4 of 8</span><h3 id="invention">Banana Skin</h3></div>
+              <p id="effect">Fall and Trapdoor together send the Baron flying for 34 points.</p>
+            </div>
+            <div class="notations"><i>✦</i> Eight branches, each with ten inventions and a repeatable upgrade.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="wrap">
+        <div class="box-office">
+          <div class="stub paper">
+            <span class="stub-label kicker">Admit one <span>✦</span> B12</span>
+            <div class="pass">
+              <div>
+                <h2 id="closing-title">The curtain’s <em>yours.</em></h2>
+                <p>Six acts, three endings and an encore sandbox.</p>
+              </div>
+              <a class="button" href="play/"><span data-ico="play"></span><span data-play>Play now</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="hint">
+          <button class="footlight" data-lamp="2" aria-pressed="false" aria-label="Light the box office footlamp"><span></span></button>
+          <p><b id="lamps">0 / 3</b> <span id="hint">Find the three footlights hidden on this playbill for another way to unlock an ending.</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="credits">
+    <div class="wrap">
+      <div class="credits">
+        <h2>Encore <em>for One</em></h2>
+        <p>A game by nearbycoder with Codex. Built in Blood and WebAssembly. Paper cutouts made with OpenAI ImageGen. Original music, sound effects and fictional voices generated with Sound.</p>
+        <p>Code under MIT. Original media under CC BY 4.0 where applicable. Fraunces, DM Sans and Barlow Condensed under SIL OFL 1.1.</p>
+      </div>
+      <div class="links">
+        <a href="https://github.com/nearbycoder/encore-for-one">Source on GitHub ↗</a>
+        <a href="https://buymeacoffee.com/nearbycoder">Buy me a coffee ↗</a>
+        <a href="media/transcript.txt">Trailer transcript</a>
+        <a href="#top">Back to the top ↑</a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="cinema" aria-labelledby="film-name">
+    <div class="windowbar">
+      <h2 id="film-name">Encore for One <small>Gameplay trailer</small></h2>
+      <button class="exit" aria-label="Close trailer" data-close data-ico="close"></button>
+    </div>
+    <video id="trailer" width="1280" height="720" controls playsinline preload="none" poster="media/poster.jpg">
+      <track default kind="captions" srclang="en" label="English" src="media/encore.en.vtt">
+    </video>
+    <div class="film-info">
+      <div class="resolutions" role="group" aria-label="Video resolution"><button data-res="720" aria-pressed="true">720p</button><button data-res="1080" aria-pressed="false">1080p</button></div>
+      <a href="media/transcript.txt" target="_blank" rel="noopener">Transcript ↗</a>
+      <a id="film-file" href="media/encore-720.mp4" download>MP4 ↓</a>
+    </div>
+  </dialog>
+  <dialog id="photo" aria-labelledby="photo-name">
+    <div class="windowbar">
+      <h2 id="photo-name">Screenshot</h2>
+      <button class="exit" aria-label="Close screenshot" data-close data-ico="close"></button>
+    </div>
+    <img id="full" alt="">
+    <div class="photo-controls">
+      <button data-photo="-1" aria-label="Previous screenshot"><span data-ico="back"></span> Previous</button>
+      <a href="media/storm.jpg" id="original">Full size ↗</a>
+      <button data-photo="1" aria-label="Next screenshot">Next <span data-ico="next"></span></button>
+    </div>
+  </dialog>
+  <div id="signal" hidden role="status"></div>
+  <script type="module" src="playbill.js"></script>
+</body>
+</html>

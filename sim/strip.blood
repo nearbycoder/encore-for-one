@@ -1,0 +1,303 @@
+namespace sim
+
+// Packing preserves the original sub-beat entrance to the millisecond.
+// low bits = action, next two = rough / perfect / scripted / rescued.
+priv fn cue(n: i32) -> i32 { n % 4 }
+priv fn grade(n: i32) -> i32 { (n/4) % 4 }
+priv fn planned(n: i32) -> i32 { n + 8 + 400*16 }
+priv fn count(s: [i32], base: u64) -> i32 {
+    let n: i32 = 0
+    for j in 0..9u64 { n += bit(s[base+j] > 0) }
+    n
+}
+priv fn find_cue(s: [i32], base: u64, action: i32) -> i32 {
+    for j in 0..9u64 { if cue(s[base+j]) == action { return j.to_i32() } }
+    -1
+}
+priv fn variety(s: [i32], base: u64) -> i32 {
+    let n: i32 = 0
+    for a in 1..4i32 { n += bit(find_cue(s,base,a) >= 0) }
+    n
+}
+priv fn next_mark(s: [i32]) -> i32 {
+    for j in 0..9u64 {
+        let a = prompt(s,j)
+        if a != 0 && s[DRAFT+j] == 0 && find_cue(s,DRAFT,a) < 0 { return j.to_i32() }
+    }
+    for j in 0..9u64 { if prompt(s,j) > 0 && s[DRAFT+j] == 0 { return j.to_i32() } }
+    for j in 0..9u64 { if s[DRAFT+j] == 0 { return j.to_i32() } }
+    -1
+}
+priv fn source(s: [i32], r: u64, j: u64, spring: i32, start: u64) -> i32 {
+    let base = start + r*9
+    if spring == 1 { return s[base + (j+1)%9] }
+    if spring == 2 { return s[base + (j+8)%9] }
+    if spring == 3 { return s[base + 8-j] }
+    if spring == 4 {
+        if prompt(s,j) == 0 { return 0 }
+        let at = 0i32
+        for k in 0..j { at += bit(prompt(s,k) > 0) }
+        for k in 0..9u64 {
+            if s[base+k] > 0 {
+                if at == 0 { return planned(cue(s[base+k])) }
+                at -= 1
+            }
+        }
+        return 0
+    }
+    s[base+j]
+}
+priv fn arrangement(s: [i32], r: u64, j: u64) -> i32 {
+    if r == part(s) { return s[DRAFT+j] }
+    source(s,r,j,s[TEMPER],REELS)
+}
+priv fn performing(s: [i32], r: u64, j: u64) -> i32 {
+    if s[RUN] == REPLAY { return s[ARCHIVE+r*9+j] }
+    if s[RUN] == GALLERY { return s[TAPE+r*9+j] }
+    if s[RUN] == 0 && r == part(s) { return s[REELS+r*9+j] }
+    arrangement(s,r,j)
+}
+priv const DECOR: [i32; 11] = [0,38,40,43,44,46,47,70,71,74,77]
+priv fn backdrop(s: [i32]) -> i32 {
+    if s[RUN] == REPLAY { return s[ARCHIVE_SET]%8 }
+    if s[RUN] == GALLERY { return s[TAPE_SET]%8 }
+    if s[ACT] == 6 { return high(4,s[ROLE]) }
+    s[ACT]
+}
+priv fn scenery(s: [i32], id: i32) -> i32 {
+    if s[RUN] != REPLAY && s[RUN] != GALLERY { return bit(has(s,id.to_u64())) }
+    let set = if s[RUN] == REPLAY { ARCHIVE_SET } else { TAPE_SET }
+    for i in 0..11u64 {
+        if DECOR[i] == id { return (s[set] >> (i.to_i32()+3)) & 1 }
+    }
+    0
+}
+priv fn stage_fx(s: [i32], j: u64) -> i32 {
+    if s[RUN] == REPLAY || s[RUN] == GALLERY {
+        let reel = if s[RUN] == REPLAY { ARCHIVE_GAGS } else { TAPE_GAGS }
+        return (s[reel+j/2] >> (12*(j%2).to_i32())) & 4095
+    }
+    set_fx(s,j,s[RUN] == 0)
+}
+priv fn save_cast(mut s: [i32], base: u64, look: u64) {
+    let reel = if base == ARCHIVE { ARCHIVE_GAGS } else { TAPE_GAGS }
+    let set = if base == ARCHIVE { ARCHIVE_SET } else { TAPE_SET }
+    clear_words(mut s,reel,5)
+    for j in 0..9u64 {
+        s[reel+j/2] += s[FX+j] << (12*(j%2).to_i32())
+    }
+    s[set] = backdrop(s)
+    for i in 0..11u64 {
+        if has(s,DECOR[i].to_u64()) { s[set] += 1i32 << (i.to_i32()+3) }
+    }
+    for r in 0..6u64 {
+        for j in 0..9u64 { s[base+r*9+j] = arrangement(s,r,j) }
+    }
+    s[look] = s[MOOD]
+    s[look+1] = s[COAT]
+    s[look+2] = s[ROLE]
+}
+priv fn write_cue(mut s: [i32], j: u64, a: i32) -> i32 {
+    if a != 0 && s[DRAFT+j] == 0 && count(s,DRAFT) >= budget(s) { return 0 }
+    remember(mut s)
+    s[DRAFT+j] = if a == 0 { 0 } else { planned(a) }
+    1
+}
+priv fn stamp(mut s: [i32]) {
+    remember(mut s)
+    clear_words(mut s,DRAFT,9)
+    for j in 0..9u64 {
+        let a = prompt(s,j)
+        if a > 0 { s[DRAFT+j] = planned(a) }
+    }
+}
+priv fn borrow_strip(mut s: [i32], base: u64) -> i32 {
+    if count(s,base) == 0 { return 0 }
+    remember(mut s)
+    clear_words(mut s,DRAFT,9)
+    let left = budget(s)
+    for j in 0..9u64 {
+        if s[base+j] > 0 && left > 0 {
+            s[DRAFT+j] = planned(cue(s[base+j]))
+            left -= 1
+        }
+    }
+    1
+}
+priv fn edit(mut s: [i32], tool: i32, arg: i32) -> i32 {
+    if tool == 0 {
+        remember(mut s)
+        clear_words(mut s,DRAFT,9)
+        return 1
+    }
+    if tool == 1 && s[CAN_UNDO] > 0 {
+        for j in 0..9u64 {
+            let n = s[DRAFT+j]
+            s[DRAFT+j] = s[PREVIOUS+j]
+            s[PREVIOUS+j] = n
+        }
+        s[CAN_UNDO] = 3 - s[CAN_UNDO]
+        return 1
+    }
+    // An incomplete live take can have a strip full of repeated cues.
+    // Retain one of each entrance on its nearest printed part, then invite
+    // the player to pencil in the missing kinds at their own pace.
+    if tool == 9 && s[FULL] == 0 && s[PAST_ROLE] == s[ROLE] && s[SHOWS] > 0 {
+        remember(mut s)
+        clear_words(mut s,DRAFT,9)
+        for j in 0..9u64 {
+            let a = prompt(s,j)
+            if a > 0 && find_cue(s,LAST,a) >= 0 { s[DRAFT+j] = planned(a) }
+        }
+        return 1
+    }
+    if tool == 2 { return borrow_strip(mut s,LAST) }
+    if tool == 3 && arg >= 0 && arg < 6 && (arg == s[ROLE] || has(s,21)) {
+        return borrow_strip(mut s,REELS+arg.to_u64()*9)
+    }
+    if (tool == 4 || tool == 5) && has(s,22) {
+        remember(mut s)
+        let shift = if tool == 4 { 1u64 } else { 8u64 }
+        for j in 0..9u64 { s[DRAFT+j] = s[PREVIOUS+(j+shift)%9] }
+        return 1
+    }
+    if tool == 6 && has(s,23) {
+        remember(mut s)
+        for j in 0..9u64 { s[DRAFT+j] = s[PREVIOUS+8-j] }
+        return 1
+    }
+    if tool == 7 && has(s,25) {
+        remember(mut s)
+        clear_words(mut s,DRAFT,9)
+        let p = 0u64
+        for pass in 0..2i32 {
+            for j in 0..9u64 {
+                if bit(prompt(s,j) == 0) == pass {
+                    while p < 9 && s[PREVIOUS+p] == 0 { p += 1 }
+                    if p < 9 {
+                        s[DRAFT+j] = planned(cue(s[PREVIOUS+p]))
+                        p += 1
+                    }
+                }
+            }
+        }
+        return 1
+    }
+    if tool == 8 && has(s,26) { stamp(mut s); return 1 }
+    0
+}
+priv fn start_run(mut s: [i32], kind: i32) {
+    s[CLOCK] = 0
+    s[RUN] = kind
+    s[ROSE] = 0
+    s[REWOUND] = 0
+    s[REPAIRED] = 0
+    s[SKIPPED] = 0
+    s[LATE] = 0
+    s[LOCKED] = 0
+    s[HOLD] = 0
+}
+priv fn strike(mut s: [i32], action: i32) -> i32 {
+    if s[RUN] == 0 {
+        clear_draft(mut s)
+        start_run(mut s,LIVE)
+        s[CLOCK] = 400
+    }
+    if s[RUN] != LIVE || s[HOLD] == 1 || count(s,DRAFT) >= budget(s) { return 0 }
+    let pos = s[CLOCK]/INTERVAL
+    let offset = s[CLOCK]%INTERVAL
+    let precise = offset >= 400-window(s) && offset <= 400+window(s)
+    if offset >= 1000 && pos < 8 {
+        pos += 1
+        offset = 0
+        precise = window(s) >= 400
+    }
+    let j = pos.to_u64()
+    if s[MAGNET] == 1 && prompt(s,j) != action {
+        for k in 0..9u64 {
+            if prompt(s,k) == action && s[DRAFT+k] == 0 && k+1 >= j && j+1 >= k {
+                j = k
+                offset = 400
+                precise = true
+            }
+        }
+    }
+    if s[DRAFT+j] != 0 { return 0 }
+    if !precise && has(s,15) && s[LATE] == 0 { precise = true; s[LATE] = 1 }
+    let entry = action + 4*bit(precise) + 16*offset
+    s[DRAFT+j] = entry
+    s[LOCKED] = j.to_i32()+1
+    s[LOCKED]
+}
+priv fn rewind(mut s: [i32]) -> i32 {
+    if s[RUN] != LIVE || s[REWOUND] == 1 || !has(s,12) { return 0 }
+    let first = high(0,s[CLOCK]/INTERVAL - 2)
+    for j in first.to_u64()..9u64 { s[DRAFT+j] = 0 }
+    s[CLOCK] = first*INTERVAL
+    s[REWOUND] = 1
+    s[LOCKED] = 0
+    1
+}
+priv fn rescue(mut s: [i32]) {
+    if !has(s,3) || variety(s,DRAFT) != 2 || count(s,DRAFT) >= budget(s) { return }
+    let pick = 0i32
+    let pos = 0u64
+    for a in 1..4i32 { if find_cue(s,DRAFT,a) < 0 { pick = a } }
+    for j in 0..9u64 {
+        if s[DRAFT+j] == 0 {
+            pos = j
+            if prompt(s,j) == pick { break }
+        }
+    }
+    s[DRAFT+pos] = planned(pick)+4
+    s[REPAIRED] = 1
+    s[CATCHES] = sum(s[CATCHES],1)
+}
+
+// A thrown rose is an optional physical cue. It always flies through
+// an unprinted beat and can recover a missed entrance without a restart.
+priv fn rose_beat(s: [i32]) -> i32 {
+    if s[SHOWS] == 0 { return -1 }
+    let start = (s[SHOWS]+s[ROLE])%5
+    for i in 0..5i32 {
+        let j = 3+(start+i)%5
+        if prompt(s,j.to_u64()) == 0 { return j }
+    }
+    -1
+}
+priv fn catch_rose(mut s: [i32]) -> i32 {
+    if s[RUN] != LIVE || s[ROSE] != 0 || s[HOLD] != 0 { return 0 }
+    let at = rose_beat(s)
+    if at < 0 || s[CLOCK] < at*INTERVAL-180 || s[CLOCK] >= (at+1)*INTERVAL+180 { return 0 }
+    s[ROSE] = 1
+    s[ROSES] = sum(s[ROSES],1)
+    if count(s,DRAFT) < budget(s) {
+        for j in 0..at.to_u64() {
+            let a = prompt(s,j)
+            if a > 0 && s[DRAFT+j] == 0 && find_cue(s,DRAFT,a) < 0 {
+                s[DRAFT+j] = planned(a)+4
+                s[ROSE] = 2
+                s[SAVES] = sum(s[SAVES],1)
+                return 2
+            }
+        }
+    }
+    1
+}
+priv fn rearrange(mut s: [i32], r: u64, x: i32) -> i32 {
+    if !taught(s,r) || x > 81 { return 0 }
+    let base = REELS+r*9
+    if x == 81 {
+        copy_words(mut s,MASTERS+r*9,base,9)
+        s[HAS_PIN+r] = 0
+    } else {
+        let src = base + (x/9).to_u64()
+        let dst = base + (x%9).to_u64()
+        if s[src] == 0 { return 0 }
+        let n = s[src]
+        s[src] = s[dst]
+        s[dst] = n
+        s[HAS_PIN+r] = 1
+    }
+    1
+}

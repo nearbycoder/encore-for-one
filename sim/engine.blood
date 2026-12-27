@@ -1,0 +1,177 @@
+namespace sim
+
+@export("game_init")
+pub fn game_init(mut s: [i32]) -> i32 {
+    if s.len() != SIZE { return 0 }
+    clear_words(mut s,0,SIZE)
+    s[VERSION] = 1
+    s[SPEED] = 1
+    s[WIDE] = 1
+    1
+}
+
+// Called for the live clock and for discrete player actions.
+// Invalid or unavailable actions have no side effects and return zero.
+@export("game_step")
+pub fn game_step(mut s: [i32], op: i32, a: i32, b: i32) -> i32 {
+    if s.len() != SIZE || s[VERSION] != 1 || a < 0 || b < 0 { return 0 }
+    if op == 0 { return advance(mut s,a) }
+    if op == 1 && a >= 1 && a <= 3 && s[PENCIL] == 0 { return strike(mut s,a) }
+    if op == 2 && a <= ceiling(s) { s[SPEED] = a; return 1 }
+    if op == 3 && a <= 1 { s[HOLD] = a; return 1 }
+    if op == 4 { return curtain(mut s,true) }
+    if op == 5 { return rewind(mut s) }
+    if op == 26 { return catch_rose(mut s) }
+    if op == 6 {
+        if s[RUN] == LIVE { clear_draft(mut s) }
+        stop(mut s)
+        return 1
+    }
+    if op == 7 { return offline(mut s,a) }
+    // A playbill light can be found in another tab, even mid-performance.
+    if op == 24 && a < 3 {
+        s[SECRET] = s[SECRET] | (1i32 << a)
+        return 1
+    }
+    if s[RUN] != 0 { return 0 }
+    if op == 27 && a < 6 { return rearrange(mut s,a.to_u64(),b) }
+    if op == 8 && a <= 1 {
+        s[PENCIL] = a
+        if a == 1 { s[DIRECTOR] = 0 }
+        return 1
+    }
+    if op == 9 && a < 9 && b <= 3 && s[PENCIL] == 1 { return write_cue(mut s,a.to_u64(),b) }
+    if op == 10 && s[PENCIL] == 1 { return edit(mut s,a,b) }
+    if op == 11 && s[PENCIL] == 1 && count(s,DRAFT) > 0 && (a == STAGED || a == AUDITION) {
+        start_run(mut s,a)
+        return 1
+    }
+    if op == 12 && a < 88 { return buy(mut s,a.to_u64()) }
+    if op == 13 { return refund(mut s) }
+    if op == 14 && (a == COAT.to_i32() || a == TEMPER.to_i32() || a == MOOD.to_i32()) && available(s,a.to_u64(),b) {
+        s[a.to_u64()] = b
+        return 1
+    }
+    if op == 15 && a <= 1 { s[WIDE] = a; return 1 }
+    if op == 16 && a <= 1 && has(s,11) { s[MAGNET] = a; return 1 }
+    if op == 17 && a <= 1 && has(s,29) && s[ACT] != 5 {
+        s[DIRECTOR] = a
+        if a == 1 { s[PENCIL] = 0 }
+        return 1
+    }
+    if op == 18 && ready(s) && s[ACT] < 5 {
+        s[ACT] += 1
+        turn_page(mut s)
+        return 1
+    }
+    if op == 19 { return choose_ending(mut s,a) }
+    if op == 20 && s[ACT] == 6 && a <= 5 {
+        s[ROLE] = a
+        clear_draft(mut s)
+        return 1
+    }
+    if op == 21 && s[ACT] == 6 {
+        s[ACT] = 5
+        turn_page(mut s)
+        return 1
+    }
+    if op == 22 && ((a == REPLAY && s[PEAK] > 0) || (a == GALLERY && s[BEST_PAY] > 0)) {
+        start_run(mut s,a)
+        s[CODA] = bit(a == REPLAY && b == 1 && s[ACT] == 6)
+        return 1
+    }
+    if op == 23 { return pin_last(mut s) }
+    if op == 25 && s[ACT] == 6 {
+        // Only used on a disposable copy of a finished production.
+        s[SAB] = 1
+        for i in 0..80u64 { s[OWN+i] = 1 }
+        s[CASH] = LIMIT
+        return 1
+    }
+    0
+}
+
+@export("game_read")
+pub fn game_read(s: [i32], q: i32, a: i32, b: i32) -> i32 {
+    if s.len() != SIZE || s[VERSION] != 1 || a < 0 || b < 0 { return 0 }
+    if q == 0 { return bit(ready(s)) }
+    if q == 1 { return goal(s) }
+    if q == 2 { return marks(s) }
+    if q == 3 { return unit(s) }
+    if q == 4 { return number(s).to_i32() }
+    if q == 5 && a < 9 { return prompt(s,a.to_u64()) }
+    if q == 6 { return next_mark(s) }
+    if q == 7 { return budget(s) }
+    if q == 8 { return window(s) }
+    if q == 9 { return ceiling(s) }
+    if q == 10 { return speed(s) }
+    if q == 11 { return auto_fee(s,s[WINDS]+1) }
+    if q == 12 { return tour_fee(s) }
+    if q == 13 { return cap(s) }
+    if q == 14 { return count(s,DRAFT) }
+    if q == 15 { return variety(s,DRAFT) }
+    if q == 16 { return take_home(s) }
+    if q >= 17 && q <= 22 && a < 88 {
+        let id = a.to_u64()
+        if q == 17 { return cost(id,s[OWN+id]) }
+        if q == 18 { return obstruction(s,id) }
+        if q == 19 { return required(id) }
+        if q == 20 { return tier(id) }
+        if q == 21 { return s[OWN+id] }
+        return if id < 80 { 1 } else { 20 }
+    }
+    if q == 23 && a < 6 && b < 9 { return performing(s,a.to_u64(),b.to_u64()) }
+    if q == 24 && a < 6 && b < 9 { return arrangement(s,a.to_u64(),b.to_u64()) }
+    if q == 25 && a < 9 { return effects(s,a.to_u64()) }
+    if q == 26 && a <= 2 {
+        let v = review(s,a == LIVE,100)
+        return match b {
+            0 => v.pay, 1 => v.marks, 2 => v.pairs, 3 => v.tricks,
+            4 => v.merit, 5 => v.full, 6 => v.precise, 7 => v.chain,
+            9 => postmark(s,v),
+            _ => v.busy,
+        }
+    }
+    if q == 27 && a < 9 { return partners(s,a.to_u64()) }
+    if q == 28 && a <= 4 { return bit(available(s,MOOD,a)) }
+    if q == 29 && a <= 4 { return bit(available(s,TEMPER,a)) }
+    if q == 30 && a <= 10 { return bit(available(s,COAT,a)) }
+    if q == 31 { return bit(s[STAR] >= 60 || s[SECRET] == 7) }
+    if q == 33 { return rose_beat(s) }
+    if q == 34 && a < 9 { return stage_fx(s,a.to_u64()) }
+    if q == 35 && a < 80 { return scenery(s,a) }
+    if q == 36 { return backdrop(s) }
+    if q == 37 { return welcome_back(s) }
+    if q == 32 { return if has(s,27) { 75 } else { 35 } }
+    0
+}
+
+// The host supplies a second buffer containing a complete snapshot.
+// A quote closes that temporary curtain, including automatic rescues,
+// every ticket bonus and the current encore request, with no live mutation.
+@export("game_quote")
+pub fn game_quote(mut s: [i32], mode: i32) -> i32 {
+    if s.len() != SIZE || s[VERSION] != 1 || count(s,DRAFT) == 0 { return 0 }
+    if mode != LIVE && mode != STAGED { return 0 }
+    // At the workshop, compare a plan with playing it precisely by hand.
+    // During a real take always price the recorded timing, warts and all.
+    if mode == LIVE && s[RUN] == 0 && s[PENCIL] == 1 {
+        if s[DRAFT] == 0 { return 0 }
+        for j in 0..9u64 {
+            if s[DRAFT+j] > 0 { s[DRAFT+j] = cue(s[DRAFT+j])+4+16*400 }
+        }
+    }
+    if s[RUN] != mode { start_run(mut s,mode) }
+    let _ = curtain(mut s,false)
+    s[PAY]
+}
+
+// Isolated offer preview. The host passes a scratch copy, as for game_quote.
+// Unaffordable offers may be tried, but prerequisites and act gates still apply.
+@export("game_trial")
+pub fn game_trial(mut s: [i32], id: i32) -> i32 {
+    if s.len() != SIZE || s[VERSION] != 1 || s[RUN] != 0 || id < 0 || id >= 88 { return 0 }
+    let i = id.to_u64()
+    if obstruction(s,i) == 4 { s[CASH] = cost(i,s[OWN+i]) }
+    buy(mut s,i)
+}

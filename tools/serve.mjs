@@ -6,7 +6,7 @@ import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const docs=fileURLToPath(new URL('../docs/',import.meta.url));
-const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json','.wasm':'application/wasm','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain'};
+const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain'};
 export function serve(port=0,host='127.0.0.1'){
   const server=createServer(async(req,res)=>{
     try{

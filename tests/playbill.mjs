@@ -137,6 +137,8 @@ export async function playbill(browser,url,{touch=false,long=false}={}){
     const u=new URL(r.url());
     // WebKit creates same-origin blob URLs for decoded media.
     if(u.protocol==='data:'||u.protocol==='blob:'&&u.origin===new URL(url).origin)return;
+    // The front page counts visits at bloodhog.com.
+    if(u.origin==='https://app.bloodhog.com')return;
     if(!r.url().startsWith(url))errs.push('external request '+r.url());
   });
   await p.addInitScript(()=>{

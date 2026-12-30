@@ -59,7 +59,7 @@ A hidden tab suspends the stage and audio. Only acts already on tour earn during
 
 ## Run and build
 
-The complete static release is checked into [docs](docs). It has no runtime package dependencies or external asset hosts. Serve it over HTTP. Opening files directly bypasses the origin the game needs for modules, WebAssembly and saves.
+The complete static release is checked into [docs](docs). It has no runtime package dependencies or external asset hosts, apart from a counter on the front page. The website counts visitors, page views and play clicks anonymously. Serve it over HTTP. Opening files directly bypasses the origin the game needs for modules, WebAssembly and saves.
 
 ```sh
 npm run serve

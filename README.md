@@ -67,7 +67,7 @@ npm run serve
 
 Open [the local playbill](http://127.0.0.1:47931/encore-for-one/) or [the stage](http://127.0.0.1:47931/encore-for-one/play/). Set `PORT` for another local port. GitHub Pages serves the `/docs` directory of `main` at the project subpath.
 
-To rebuild the simulation, use Node.js 22 or newer, a POSIX shell and [Blood](https://blood-lang.org/) **0.0.24** with its freestanding WebAssembly target. The wrapper looks in `~/.blood/toolchains/v0.0.24/`, then on PATH. Set `BLOOD_BIN` to override the executable. The compiler may also need `BLOOD_CC` and `BLOOD_WASM_LD` set to compatible Clang and wasm-ld executables.
+To rebuild the simulation, use Node.js 22 or newer, a POSIX shell and [Blood](https://blood-lang.org/) **0.0.28** with its freestanding WebAssembly target. The wrapper looks in `~/.blood/toolchains/v0.0.28/`, then on PATH. Set `BLOOD_BIN` to override the executable. The compiler may also need `BLOOD_CC` and `BLOOD_WASM_LD` set to compatible Clang and wasm-ld executables.
 
 ```sh
 npm run build

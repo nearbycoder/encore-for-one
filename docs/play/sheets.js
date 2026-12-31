@@ -280,7 +280,7 @@ export class Sheets{
   }
   credits(){
     return '<div class="closing"><div class="lineup">'+roles.slice(0,5).map(r=>head(r.id)).join('')+'</div><h3>Encore <em>for One</em></h3><p>An original game by nearbycoder.<br>Every entrance performed or arranged by you.</p></div>'+
-      '<div class="receipt">'+detail('Clockwork','Blood 0.0.24 · WebAssembly')+detail('Stage','Canvas 2D & Web Audio')+detail('Art & sound','OpenAI ImageGen & Sound')+
+      '<div class="receipt">'+detail('Clockwork','Blood 0.0.28 · WebAssembly')+detail('Stage','Canvas 2D & Web Audio')+detail('Art & sound','OpenAI ImageGen & Sound')+
       detail('Type','Fraunces, DM Sans & Barlow')+detail('Production','nearbycoder with Codex')+'</div>'+
       '<p>Bobbin played the understudy. Odo made the weather. Baron Tock borrowed the minute. Lark painted the houses. Vesper lent the moon her voice.</p>'+
       '<p><b>Original score</b> · The Brass Waltz, The Upturned Umbrella and Dancing Housetops. Music, sound effects and fictional voices were generated with Sound. Cutouts were generated with ImageGen. Puppet rigs, animation and effects are in the game source.</p>'+

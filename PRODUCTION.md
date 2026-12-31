@@ -4,7 +4,7 @@ The release in [docs](docs) is ready to serve. Rebuilding the simulator or the f
 
 ## Game
 
-From the repository root, with Node.js 22 or later and [Blood](https://blood-lang.org/) 0.0.24 installed, use `npm run build`. The shell wrapper creates an isolated compiler store outside the checkout. It calls the binding generator and runs the following in `sim/`.
+From the repository root, with Node.js 22 or later and [Blood](https://blood-lang.org/) 0.0.28 installed, use `npm run build`. The shell wrapper creates an isolated compiler store outside the checkout. It calls the binding generator and runs the following in `sim/`.
 
 ```sh
 blood build sim --emit cdylib --target wasm32-unknown-unknown -o ../docs/play/game.wasm

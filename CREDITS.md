@@ -32,4 +32,4 @@ Four self-hosted Latin WOFF2 files are distributed under the SIL Open Font Licen
 | [DM Sans](https://github.com/googlefonts/dm-fonts) | © 2014 The DM Sans Project Authors | @fontsource-variable/dm-sans 6.0.0 | [OFL](docs/fonts/dm-sans-OFL.txt) |
 | [Barlow Condensed](https://github.com/jpt/barlow) | © 2017 The Barlow Project Authors | @fontsource/barlow-condensed 6.0.1 | [OFL](docs/fonts/barlow-OFL.txt) |
 
-The simulator is compiled with [Blood](https://github.com/anomalyco/blood) 0.0.24. The [Blood runtime notice](docs/play/BLOOD-LICENSE.txt) accompanies the module. Playwright and axe-core are development dependencies. FFmpeg, FFprobe and ImageMagick are media production tools. The released pages use native browser APIs. No third-party services are needed during play.
+The simulator is compiled with [Blood](https://github.com/anomalyco/blood) 0.0.28. The [Blood runtime notice](docs/play/BLOOD-LICENSE.txt) accompanies the module. Playwright and axe-core are development dependencies. FFmpeg, FFprobe and ImageMagick are media production tools. The released pages use native browser APIs. No third-party services are needed during play.
